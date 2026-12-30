@@ -35,7 +35,18 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
 #portal .publicGrid article{margin:0}
 .publicGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
 .publicGrid b{font-size:20px;color:#047857}
-#panel-backup article{background:white;padding:20px;border-radius:14px;border:1px solid #cbd5e1;overflow-wrap:anywhere;font-size:14px}#panel-backup h2{font-size:18px;font-weight:bold;color:#065f46}#panel-backup p{margin:10px 0}#bulk61{margin:auto;padding:22px;border-radius:16px;width:min(740px,95vw);max-height:92vh;font-size:14px}#bulk61::backdrop{background:#0f172a99}#bulk61 p{margin:10px 0;color:#475569}#bulk61 table{width:100%;text-align:left;font-size:13px}#bulk61 th,#bulk61 td{padding:8px;border-bottom:1px solid #e2e8f0}#bulk61 th{background:#ecfdf5;position:sticky;top:0}#bulk61 button:disabled{opacity:.45;cursor:not-allowed}#bulk61 input{max-width:100%;margin:8px 0}</style></head>
+#panel-backup article{background:white;padding:20px;border-radius:14px;border:1px solid #cbd5e1;overflow-wrap:anywhere;font-size:14px}#panel-backup h2{font-size:18px;font-weight:bold;color:#065f46}#panel-backup p{margin:10px 0}#bulk61{margin:auto;padding:22px;border-radius:16px;width:min(740px,95vw);max-height:92vh;font-size:14px}#bulk61::backdrop{background:#0f172a99}#bulk61 p{margin:10px 0;color:#475569}#bulk61 table{width:100%;text-align:left;font-size:13px}#bulk61 th,#bulk61 td{padding:8px;border-bottom:1px solid #e2e8f0}#bulk61 th{background:#ecfdf5;position:sticky;top:0}#bulk61 button:disabled{opacity:.45;cursor:not-allowed}#bulk61 input{max-width:100%;margin:8px 0}#cfgPublik{appearance:none;width:54px;height:28px;background:#475569;border-radius:20px;cursor:pointer;padding:4px;flex-shrink:0}
+#cfgPublik:before{content:'';display:block;width:20px;height:20px;border-radius:50%;background:white}
+#cfgPublik:checked{background:#047857}#cfgPublik:checked:before{transform:translateX(26px)}
+#cfgPublik+strong:after{content:'OFF'}#cfgPublik:checked+strong:after{content:'ON';color:#047857}
+@media print{
+ @page{margin:15mm;size:A4}
+ body.member62>:not(main),body.member62 main>:not(#portal),body.member62 #portal button,body.member62 .web62{display:none!important}
+ body.member62,body.member62 main,body.member62 #portal article{background:white!important;color:black!important;margin:0!important;padding:0!important;box-shadow:none!important;border:none!important;font-size:10pt!important}
+ body.member62 #portal h2{break-after:avoid;margin-top:10pt;border-bottom:1px solid #aaa;font-size:13pt}
+ body.member62 #portal p{break-inside:avoid;margin:4pt 0}
+}
+</style></head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
   <!-- LOADING OVERLAY -->
@@ -109,7 +120,8 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div><h2 class="font-bold text-lg">Nasabah <span id="jumlah" class="text-emerald-700"></span></h2>
           <p class="text-sm text-slate-500">Satu akun untuk tabungan dan seluruh kontrak pinjaman.</p></div>
-          <div class="flex flex-wrap items-center gap-2"><button class="hidden border border-emerald-700 text-emerald-800 rounded-lg px-3 py-2 text-sm font-semibold" id="import61" onclick="openImport61()">Impor nasabah</button>
+          <div class="flex flex-wrap items-center gap-2"><a id="download62" class="hidden text-sm font-semibold text-emerald-800 underline" download="Template-Nasabah-RT42.xlsx">Unduh template Excel</a>
+<button class="hidden border border-emerald-700 text-emerald-800 rounded-lg px-3 py-2 text-sm font-semibold" id="import61"  onclick="openImport61()">Impor nasabah</button>
           <button class="ubah" id="newMember"  onclick="el('register').showModal()">+ Daftar nasabah</button></div>
         </div>
         <label class="block mt-3 text-sm"><input id="archives" type="checkbox" onchange="directory()"> Tampilkan arsip saja</label><input id="findMember" type="search" oninput="directory()" placeholder="Cari nama atau username" class="border rounded-lg p-3 w-full mt-4 text-sm">
@@ -349,8 +361,12 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
             </div>
           </div>
 
+          <label class="md:col-span-2 flex items-center gap-3 rounded-xl border p-4 text-sm cursor-pointer">
+            <span class="flex-1"><b>Ringkasan keuangan untuk umum</b><br>ON menampilkan perkiraan tabungan, pinjaman, jasa dan kas RT. Saat OFF, pengunjung tetap bisa membaca aturan dan masuk.</span>
+            <input id="cfgPublik" type="checkbox" role="switch" aria-label="Ringkasan keuangan untuk umum"><strong aria-hidden="true"></strong>
+          </label>
           <div class="md:col-span-2 flex justify-end">
-            <button id="btnSimpanPengaturan" type="submit" class="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
+            <button id="btnSimpanPengaturan"  type="submit" class="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
               Simpan Pengaturan
             </button>
           </div>
@@ -741,6 +757,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
 
     const staff=['UTAMA','PENDAMPING'].includes(SESSION?.peran);
     document.body.classList.toggle('staff',staff);
+    document.body.classList.toggle('member62',SESSION?.peran==='NASABAH');
     if(!staff) return portalView();
     directory();queueView();
     document.getElementById('sumTabungan').textContent = rp(STATE.totalTabunganGlobal);
@@ -1057,6 +1074,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
     const s = STATE.settings;
     const isUtama = SESSION && SESSION.peran === 'UTAMA';
 
+    el('cfgPublik').checked=s.tampilPublik!==false;
     document.getElementById('cfgNamaRT').value = s.namaRT;
     document.getElementById('cfgBunga').value = s.bungaPersen;
     document.getElementById('cfgPorsiPenabung').value = s.porsiPenabungPersen;
@@ -1115,7 +1133,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
   async function submitPengaturan(e) {
     e.preventDefault();
     const payload = {
-      action: 'simpanPengaturan',
+      action: 'simpanPengaturan', tampilPublik:el('cfgPublik').checked,
       namaRT: document.getElementById('cfgNamaRT').value.trim(),
       bungaPersen: Number(document.getElementById('cfgBunga').value),
       porsiPenabungPersen: Number(document.getElementById('cfgPorsiPenabung').value),
@@ -1407,13 +1425,19 @@ const el=id=>document.getElementById(id);
 function portalView(){
   const s=STATE.settings;
   if(!SESSION){
-    el('portal').innerHTML=`<div class="publicGrid">${(STATE.ringkas||[]).map((v,i)=>`<article><p>${['Total tabungan warga','Dana sedang dipinjam','Total jasa penabung','Kas RT'][i]}</p><b>${esc(v)}</b></article>`).join('')}</div><article><h2>Informasi umum</h2><p>Angka ditampilkan sebagai rentang perkiraan. Jt berarti juta rupiah.</p><h2>Aturan pinjaman</h2>
+    const visible=s.tampilPublik!==false && STATE.ringkas?.length===4;
+    el('portal').innerHTML=`${visible?`<div class="publicGrid">${(STATE.ringkas||[]).map((v,i)=>`<article><p>${['Total tabungan warga','Dana sedang dipinjam','Total jasa penabung','Kas RT'][i]}</p><b>${esc(v)}</b></article>`).join('')}</div>`:''}<article><h2>Informasi umum</h2>${visible?'<p>Angka ditampilkan sebagai rentang perkiraan. Jt berarti juta rupiah.</p>':''}<h2>Aturan pinjaman</h2>
       <p>Bunga akad baru <b>${s.bungaPersen}% per bulan</b>. Jasa dibagi ${s.porsiPenabungPersen}% untuk penabung dan ${s.porsiKasPersen}% untuk kas RT.</p>
       <p>Masuk dengan akun pribadi untuk melihat tabungan, pinjaman, dan riwayat Anda. Hubungi bendahara jika belum memiliki akun.</p>
       </article>`;
     return;
   }
-  el('portal').innerHTML=`<article><h2>Tabungan saya</h2>${STATE.penabung.map(p=>`
+  el('portal').innerHTML=`<article><h2>Laporan pribadi · ${esc(s.namaRT)}</h2>
+    <p><b>${esc(SESSION.namaLengkap)}</b> · @${esc(SESSION.username)}${STATE.noHp?' · WA '+esc(STATE.noHp):''}</p>
+    <p>Data dimuat ${new Date().toLocaleString('id-ID')} · Rahasia</p>
+    <button id="print62" onclick="window.print()">Cetak / Simpan PDF</button>
+    <p class="web62 text-sm">Untuk membuat PDF, pilih Simpan sebagai PDF pada tujuan cetak.</p></article>
+    <article><h2>Tabungan saya</h2>${STATE.penabung.map(p=>`
     <p>${esc(p.nama)} • ${esc(p.id)}</p><b class="text-2xl">${rp(p.totalTabungan)}</b>
     <p>Jasa terkumpul ${rp(p.totalJasa)} · Dana terikat ${rp(p.terkunciPatungan)}</p><hr>`).join('')||'Belum ada tabungan tertaut.'}</article>
     <article><h2>Pinjaman saya</h2><button onclick="applyLoan('BARU')">Ajukan pinjaman baru</button><p>Saldo berubah setelah bendahara mengonfirmasi transaksi.</p>${STATE.pinjaman.map(p=>`
@@ -1423,12 +1447,12 @@ function portalView(){
     ${p.status==='AKTIF'?`<p>Pelunasan termasuk bunga <b>${rp(p.pelunasan)}</b></p>
     <button onclick="applyLoan('TAMBAH',${STATE.pinjaman.indexOf(p)})">Tambah pinjaman</button>
     <button onclick="applyLoan('LUNASI',${STATE.pinjaman.indexOf(p)})">Ajukan pelunasan</button>`:''}<hr>`).join('')||'Belum ada kontrak tertaut.'}</article>
-    <article><h2>Pengajuan saya</h2>${(STATE.pengajuan||[]).map((q,i)=>`<p>${summaryRequest(q)} · <b>${esc(q.status)}</b>
+    <article><h2>Pengajuan saya</h2>${(STATE.pengajuan||[]).map((q,i)=>`<p>${esc(q.id)} · ${summaryRequest(q)} · <b>${esc(q.status)}</b>
     ${q.status==='MENUNGGU'?`<button onclick="withdraw(${i})">Tarik pengajuan</button>`:''}</p>`).reverse().join('')||'Belum ada pengajuan.'}</article>
     <article><h2>Riwayat saya</h2><p>Setoran dan penarikan tersedia sejak jurnal baru digunakan. Angsuran mencakup bunga.</p>
-    ${STATE.riwayat.map(r=>`<p>${esc(r.tanggal)} · ${esc(r.jenis)} · ${esc(r.idPinjaman)} <b>${rp(r.nominal)}</b></p>`).join('')||'Belum ada transaksi.'}</article>
-    <article><details><summary>Log aktivitas saya</summary>${(STATE.log||[]).map(r=>`<p>${esc(r.waktu)} · ${esc(r.aksi)}</p>`).join('')||'Belum ada aktivitas.'}</details></article>
-    <article><h2>Ubah PIN saya</h2><form onsubmit="changePin(event)"><input required type="password" minlength="8" placeholder="PIN baru minimal 8 karakter"><input required type="password" placeholder="Ulangi PIN baru"><button>Simpan PIN</button></form></article>`;
+    ${STATE.riwayat.map(r=>`<p>${esc(r.tanggal)} · ${esc(r.idTransaksi)} · ${esc(r.jenis)} · ${esc(r.idPinjaman)} <b>${rp(r.nominal)}</b></p>`).join('')||'Belum ada transaksi.'}</article>
+    <article><h2>Log aktivitas saya</h2>${(STATE.log||[]).map(r=>`<p>${esc(r.waktu)} · ${esc(r.aksi)}</p>`).join('')||'Belum ada aktivitas.'}</article>
+    <article class="web62"><h2>Ubah PIN saya</h2><form onsubmit="changePin(event)"><input required type="password" minlength="8" placeholder="PIN baru minimal 8 karakter"><input required type="password" placeholder="Ulangi PIN baru"><button>Simpan PIN</button></form></article>`;
 }
 async function changePin(e){
   e.preventDefault();
@@ -1551,6 +1575,8 @@ function openImport61(){
 
 function directory(){
   const main=SESSION.peran==='UTAMA',q=el('findMember').value.trim().toLowerCase();
+  el('download62').href=el('template61').href;
+  el('download62').classList.toggle('hidden',!main);
   el('import61').classList.toggle('hidden',!main);
   el('newMember').classList.toggle('hidden',!main);
   el('jumlah').textContent=STATE.nasabah.length;
