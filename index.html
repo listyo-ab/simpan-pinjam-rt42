@@ -5,7 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Simpan Pinjam RT 42 Wirobrajan</title>
   <script src="https://cdn.tailwindcss.com"></script>
-</head>
+<style>
+.hidden{display:none!important}
+body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{display:none!important}
+#portal article,#akses,#koreksi{background:white;border:1px solid #cbd5e1;border-radius:16px;padding:20px;margin:12px 0}
+#portal h2,#akses h3,#koreksi h3{font-weight:bold;color:#065f46;font-size:18px;margin-bottom:8px}
+#portal p,#akses p,#koreksi p{font-size:14px;margin:7px 0}
+#portal button,#akses button,#koreksi button,.ubah{background:#047857;color:white;padding:7px 12px;border-radius:8px;margin:5px 3px}
+#akses select,#koreksi input,#portal input{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;margin:5px 0 12px}
+#koreksi{margin:auto;max-width:min(94vw,510px);max-height:90vh}
+#koreksi::backdrop{background:#0f172a99}
+</style></head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
   <!-- LOADING OVERLAY -->
@@ -28,7 +38,7 @@
           Muat Ulang
         </button>
         <button id="btnMode" onclick="bukaModalLogin()" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold">
-          Mode Warga (Masuk Bendahara)
+          Masuk Nasabah / Bendahara
         </button>
       </div>
     </div>
@@ -41,7 +51,7 @@
       <strong>Pengaturan Diperlukan:</strong> Anda belum mengisi <code>API_URL</code> di file <code>index.html</code>. Tempel URL Web App <code>/exec</code> dari Google Apps Script agar data tersambung ke Google Sheets.
     </div>
 
-    <!-- RINGKASAN KARTU -->
+    <div id="portal"></div>
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
         <div class="text-xs text-slate-500">Total Tabungan Warga</div>
@@ -235,7 +245,7 @@
             <option value="TARIK_TABUNGAN">Tarik Tabungan</option>
             <option value="CAIR_PINJAMAN">Pencairan Pinjaman</option>
             <option value="TOPUP_PINJAMAN">Top-Up Pinjaman</option>
-            <option value="ANGSURAN">Angsuran</option>
+            <option value="EDIT">Edit</option><option value="BATAL">Pembatalan</option><option value="AKSES">Tautan akses</option><option value="ANGSURAN">Angsuran</option>
             <option value="PELUNASAN">Pelunasan</option>
             <option value="UBAH_PENGATURAN">Ubah Pengaturan</option>
             <option value="GANTI_PIN">Ganti/Reset PIN</option>
@@ -344,12 +354,12 @@
         <h2 class="font-bold text-base">Ganti Password / PIN Akun Saya</h2>
         <form onsubmit="submitUbahPinSendiri(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">PIN / Password Baru (min. 4 karakter)</label>
-            <input type="password" id="myPinBaru" required minlength="4" class="w-full border rounded-lg px-3 py-2 text-sm" />
+            <label class="block text-xs font-medium text-slate-600 mb-1">PIN / Password Baru (min. 8 karakter)</label>
+            <input type="password" id="myPinBaru" required minlength="8" class="w-full border rounded-lg px-3 py-2 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Ulangi PIN / Password Baru</label>
-            <input type="password" id="myPinKonf" required minlength="4" class="w-full border rounded-lg px-3 py-2 text-sm" />
+            <input type="password" id="myPinKonf" required minlength="8" class="w-full border rounded-lg px-3 py-2 text-sm" />
           </div>
           <button type="submit" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold">
             Perbarui PIN Saya
@@ -359,7 +369,7 @@
 
       <!-- KELOLA AKUN BENDAHARA (KHUSUS UTAMA) -->
       <div id="panelKelolaAkun" class="hidden bg-white rounded-xl p-5 shadow-sm border border-blue-200 space-y-4">
-        <h2 class="font-bold text-base text-blue-900">Kelola Akun Bendahara (Tracking Bendahara 1 & 2)</h2>
+        <div id="akses"></div><h2 class="font-bold text-base text-blue-900">Kelola Akun</h2>
 
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
@@ -378,22 +388,22 @@
         </div>
 
         <form onsubmit="submitTambahAkun(event)" class="bg-blue-50 border border-blue-200 rounded-lg p-4 grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
-          <div class="md:col-span-4 text-xs font-bold text-blue-900">Tambah Akun Bendahara Baru</div>
+          <div class="md:col-span-4 text-xs font-bold text-blue-900">Tambah Akun</div>
           <div>
             <label class="block text-xs text-slate-600 mb-1">Username (tanpa spasi)</label>
             <input type="text" id="akUser" required placeholder="bendahara2" pattern="[a-zA-Z0-9_.-]{3,30}" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
           </div>
           <div>
-            <label class="block text-xs text-slate-600 mb-1">Nama Bendahara</label>
+            <label class="block text-xs text-slate-600 mb-1">Nama Lengkap</label>
             <input type="text" id="akNama" required placeholder="Contoh: Bu Sari (B2)" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
           </div>
           <div>
-            <label class="block text-xs text-slate-600 mb-1">PIN Awal (min. 4 karakter)</label>
-            <input type="password" id="akPin" required minlength="4" placeholder="******" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
+            <label class="block text-xs text-slate-600 mb-1">PIN Awal (min. 8 karakter)</label>
+            <input type="password" id="akPin" required minlength="8" placeholder="******" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
           </div>
           <div class="flex gap-2">
             <select id="akPeran" class="border rounded-lg px-2 py-2 text-sm bg-white flex-1">
-              <option value="PENDAMPING">Bendahara 2 (Pendamping)</option>
+              <option value="NASABAH">Nasabah</option><option value="PENDAMPING">Bendahara 2 (Pendamping)</option>
               <option value="UTAMA">Utama (Penuh)</option>
             </select>
             <button type="submit" class="px-3 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold whitespace-nowrap">
@@ -405,15 +415,16 @@
     </section>
 
   </main>
+<dialog id="koreksi"><form onsubmit="saveCorrection(event)"></form></dialog>
 
   <!-- MODAL LOGIN BENDAHARA -->
   <div id="modalLogin" class="hidden fixed inset-0 bg-slate-900/50 z-40 flex items-center justify-center p-4">
     <form onsubmit="submitLogin(event)" class="bg-white rounded-xl max-w-sm w-full p-5 shadow-xl space-y-4">
-      <h3 class="font-bold text-base">Masuk Akun Bendahara</h3>
-      <p class="text-xs text-slate-500">Username default: <code>bendahara1</code> (menggunakan PIN yang sudah Anda atur sebelumnya di Google Sheets).</p>
+      <h3 class="font-bold text-base">Masuk akun</h3>
+      <p class="text-xs text-slate-500">Gunakan akun pribadi yang diberikan Bendahara Utama.</p>
       <div>
         <label class="block text-xs font-medium text-slate-600 mb-1">Username</label>
-        <input type="text" id="loginUser" required placeholder="bendahara1 / bendahara2" value="bendahara1" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <input type="text" id="loginUser" required placeholder="Username Anda" class="w-full border rounded-lg px-3 py-2 text-sm" />
       </div>
       <div>
         <label class="block text-xs font-medium text-slate-600 mb-1">PIN / Password</label>
@@ -565,7 +576,9 @@
       const res = await fetch(API_URL + '?t=' + Date.now());
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || 'Gagal memuat data.');
-      STATE = json.data;
+      if(SESSION) return;
+      if(json.data.versi!==3) throw Error('Perbarui Code.gs terlebih dahulu.');
+      STATE=json.data;
       renderSemua();
     } catch (err) {
       alert('Gagal terhubung ke Google Sheets: ' + err.message);
@@ -585,13 +598,18 @@
       const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ ...payload, auth })
+        body: JSON.stringify({ revisi:STATE.revisi,...payload, auth })
       });
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || 'Transaksi ditolak server.');
+      if(json.refresh) {
+        await muatData();
+        return json;
+      }
+      if(json.data?.versi!==3) throw Error('Perbarui Code.gs terlebih dahulu.');
       if (json.data) {
         STATE = json.data;
-        renderSemua();
+        if(!authOverride) renderSemua();
       }
       return json;
     } catch (err) {
@@ -606,10 +624,8 @@
   function bukaModalLogin() {
     if (SESSION) {
       if (confirm('Keluar dari akun ' + SESSION.labelPetugas + ' dan kembali ke Mode Warga?')) {
-        SESSION = null;
-        terapkanModeAkses();
-        gantiTab('pinjaman');
-        muatData();
+        document.body.replaceChildren();
+        location.reload();
       }
       return;
     }
@@ -623,9 +639,10 @@
     const pin = document.getElementById('loginPin').value.trim();
     if (!username || !pin) return;
 
-    const res = await kirimAksi({ action: 'login' }, 'Memverifikasi akun bendahara...', { username, pin });
+    const res = await kirimAksi({ action: 'login' }, 'Memverifikasi akun...', { username, pin });
     if (res && res.user) {
       SESSION = { ...res.user, pin };
+      document.getElementById('loginPin').value='';
       tutupModal('modalLogin');
       terapkanModeAkses();
       renderSemua();
@@ -633,14 +650,14 @@
   }
 
   function terapkanModeAkses() {
-    const isAdmin = Boolean(SESSION);
+    const isAdmin = SESSION && SESSION.peran!=='NASABAH';
     document.querySelectorAll('.bendahara-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
     const btn = document.getElementById('btnMode');
-    if (isAdmin) {
+    if (SESSION) {
       btn.textContent = SESSION.namaLengkap + ' [' + SESSION.peran + '] • Keluar';
       btn.className = 'px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold';
     } else {
-      btn.textContent = 'Mode Warga (Masuk Bendahara)';
+      btn.textContent = 'Masuk Nasabah / Bendahara';
       btn.className = 'px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold';
     }
   }
@@ -681,6 +698,10 @@
     document.getElementById('headerJudul').textContent = 'Simpan Pinjam ' + s.namaRT;
     document.getElementById('headerSub').textContent = `Bunga ${s.bungaPersen}%/bln (${rateP}% Jasa Penabung + ${rateK}% Kas RT) • Terhubung Google Sheets`;
 
+    const staff=['UTAMA','PENDAMPING'].includes(SESSION?.peran);
+    document.body.classList.toggle('staff',staff);
+    if(!staff) return portalView();
+    if(SESSION.peran==='UTAMA') linkView();
     document.getElementById('sumTabungan').textContent = rp(STATE.totalTabunganGlobal);
     document.getElementById('sumJmlPenabung').textContent = STATE.penabung.length + ' penabung terdaftar';
     document.getElementById('sumDipinjam').textContent = rp(STATE.totalDipinjamGlobal);
@@ -992,7 +1013,7 @@
     const pet = selPet.value;
 
     const list = STATE.riwayat.filter(r => {
-      const cocokTeks = r.pihak.toLowerCase().includes(q) || r.idPinjaman.toLowerCase().includes(q) || r.rincian.toLowerCase().includes(q) || r.petugas.toLowerCase().includes(q);
+      const cocokTeks = r.idTransaksi.toLowerCase().includes(q) || r.pihak.toLowerCase().includes(q) || r.idPinjaman.toLowerCase().includes(q) || r.rincian.toLowerCase().includes(q) || r.petugas.toLowerCase().includes(q);
       const cocokJenis = jenis === 'SEMUA' || r.jenis === jenis;
       const cocokPet = pet === 'SEMUA' || r.petugas === pet;
       return cocokTeks && cocokJenis && cocokPet;
@@ -1011,7 +1032,8 @@
         <td class="px-3 py-2 font-mono text-slate-500 whitespace-nowrap">${esc(r.idPinjaman)}</td>
         <td class="px-3 py-2 font-medium">${esc(r.pihak)}</td>
         <td class="px-3 py-2 text-right font-bold whitespace-nowrap">${r.nominal ? rp(r.nominal) : '-'}</td>
-        <td class="px-3 py-2 text-slate-600">${esc(r.rincian)}</td>
+        <td class="px-3 py-2 text-slate-600">${esc(r.rincian)}<div class="text-xs break-all">${esc(r.idTransaksi)}</div>
+        ${r.batal?'<strong class="text-rose-700">DIBATALKAN • arsip</strong>':r.edit?`<button class="ubah" onclick="correct(${STATE.riwayat.indexOf(r)},false)">Edit</button><button class="ubah" style="background:#be123c" onclick="correct(${STATE.riwayat.indexOf(r)},true)">Hapus</button>`:'Arsip'}</td>
         <td class="px-3 py-2 text-slate-700 whitespace-nowrap">${esc(r.petugas)}</td>
       </tr>
     `).join('');
@@ -1118,7 +1140,7 @@
       pin: document.getElementById('akPin').value.trim(),
       peran: document.getElementById('akPeran').value
     };
-    const res = await kirimAksi(payload, 'Menambahkan akun bendahara...');
+    const res = await kirimAksi(payload, 'Menambahkan akun...');
     if (res) {
       document.getElementById('akUser').value = '';
       document.getElementById('akNama').value = '';
@@ -1128,9 +1150,9 @@
   }
 
   async function resetPinAkun(targetUsername) {
-    const pinBaru = prompt('Masukkan PIN baru untuk akun "' + targetUsername + '" (minimal 4 karakter):');
+    const pinBaru = prompt('Masukkan PIN baru untuk akun "' + targetUsername + '" (minimal 8 karakter):');
     if (!pinBaru) return;
-    if (pinBaru.trim().length < 4) return alert('PIN minimal 4 karakter.');
+    if (pinBaru.trim().length < 8) return alert('PIN minimal 8 karakter.');
     const res = await kirimAksi({ action: 'resetPinAkun', targetUsername, pinBaru: pinBaru.trim() }, 'Mereset PIN...');
     if (res) {
       if (SESSION && SESSION.username === targetUsername) SESSION.pin = pinBaru.trim();
@@ -1366,6 +1388,82 @@
     navigator.clipboard.writeText(teks).then(() => alert('Rincian berhasil disalin, siap ditempel ke WhatsApp.'));
   }
 
+
+const el=id=>document.getElementById(id);
+function portalView(){
+  const s=STATE.settings;
+  if(!SESSION){
+    el('portal').innerHTML=`<article><h2>Informasi umum</h2>
+      <p>Bunga akad baru <b>${s.bungaPersen}% per bulan</b>. Jasa dibagi ${s.porsiPenabungPersen}% untuk penabung dan ${s.porsiKasPersen}% untuk kas RT.</p>
+      <p>Masuk dengan akun pribadi untuk melihat tabungan, pinjaman, dan riwayat Anda. Hubungi bendahara jika belum memiliki akun.</p>
+      <button onclick="bukaModalLogin()">Masuk ke akun saya</button></article>`;
+    return;
+  }
+  el('portal').innerHTML=`<article><h2>Tabungan saya</h2>${STATE.penabung.map(p=>`
+    <p>${esc(p.nama)} • ${esc(p.id)}</p><b class="text-2xl">${rp(p.totalTabungan)}</b>
+    <p>Jasa terkumpul ${rp(p.totalJasa)} · Dana terikat ${rp(p.terkunciPatungan)}</p><hr>`).join('')||'Belum ada tabungan tertaut.'}</article>
+    <article><h2>Pinjaman saya</h2>${STATE.pinjaman.map(p=>`
+    <p>${esc(p.id)} • ${esc(p.status)} · Cair ${esc(p.tanggalCair)}</p><b>Sisa pokok ${rp(p.sisaPokok)}</b>
+    <p>Pokok awal ${rp(p.pokokAwal)} · Cicilan pokok ${rp(p.cicilanBulanan)} · Tenor ${p.tenorBulan} bulan</p>
+    <p>Bunga ${p.bungaPersen}% per bulan (${esc(p.skemaBunga)}) · Sudah dibayar ${rp(p.totalBungaBayar)} bunga</p><hr>`).join('')||'Belum ada kontrak tertaut.'}</article>
+    <article><h2>Riwayat saya</h2><p>Setoran dan penarikan tersedia sejak jurnal baru digunakan. Angsuran mencakup bunga.</p>
+    ${STATE.riwayat.map(r=>`<p>${esc(r.tanggal)} · ${esc(r.jenis)} · ${esc(r.idPinjaman)} <b>${rp(r.nominal)}</b></p>`).join('')||'Belum ada transaksi.'}</article>
+    <article><h2>Ubah PIN saya</h2><form onsubmit="changePin(event)"><input required type="password" minlength="8" placeholder="PIN baru minimal 8 karakter"><input required type="password" placeholder="Ulangi PIN baru"><button>Simpan PIN</button></form></article>`;
+}
+async function changePin(e){
+  e.preventDefault();
+  const f=e.target,pinBaru=f[0].value.trim();
+  if(pinBaru!==f[1].value.trim()) return alert('Konfirmasi tidak cocok.');
+  const res=await kirimAksi({action:'ubahPinSendiri',pinBaru});
+  if(res){SESSION.pin=pinBaru;alert(res.message)}
+}
+let records=[];
+function linkView(){
+  records=[...STATE.penabung.map(p=>['TAB',p.id,p.nama]),...STATE.pinjaman.map(p=>['PJM',p.id,p.peminjam])];
+  el('akses').innerHTML=`<h3>Akses pribadi nasabah</h3><p>Buat akun Nasabah di bawah, lalu tautkan setiap tabungan dan kontrak miliknya. Periksa identitas dan ID meskipun nama sama.</p>
+  <select id="record" onchange="ownerView()">${records.map(([t,id,n],i)=>`<option value="${i}">${t} · ${esc(n)} · ${esc(id)}</option>`).join('')}</select>
+  <select id="owner"><option value="">Tanpa akses / lepas tautan</option>${STATE.akunList.filter(a=>a.peran==='NASABAH').map(a=>`<option value="${esc(a.username)}">${esc(a.namaLengkap)} (${esc(a.username)})</option>`).join('')}</select>
+  <button onclick="saveOwner()">Simpan akses</button>`;
+  ownerView();
+}
+function ownerView(){
+  const [t,id]=records[el('record').value]||[];
+  el('owner').value=el('owner').dataset.old=STATE.links.find(r=>r[0]===t&&r[1]===id)?.[2]||'';
+}
+async function saveOwner(){
+  const row=records[el('record').value];
+  if(!row)return;
+  const [type,id,n]=row,target=el('owner').value,old=el('owner').dataset.old;
+  if(confirm(n+' • '+id+'\nAkses dari '+(old||'-')+' menjadi '+(target||'tanpa akses')+'?')){
+    const res=await kirimAksi({action:'tautkan',type,id,target,old});
+    if(res)alert(res.message);
+  }
+}
+let draft;
+function correct(i,remove){
+  const r=STATE.riwayat[i],b=r.edit;
+  draft={action:'koreksi',id:r.idTransaksi,revisi:STATE.revisi,remove,patch:{}};
+  const labels={nama:'Nama penabung',noHp:'Nomor HP',nominal:'Nominal',peminjam:'Peminjam',pokok:'Pokok awal',tenorBulan:'Tenor bulan',cicilanBulanan:'Cicilan pokok',nominalTambah:'Tambahan pinjaman',bayarPokok:'Pokok dibayar'};
+  const field=(k,v,label)=>`<label>${esc(label)}<input name="${k}" type="${typeof v==='number'?'number':'text'}" value="${esc(v)}" ${k==='noHp'?'':'required'}></label>`;
+  el('koreksi').querySelector('form').innerHTML=`<h3>${remove?'Hapus transaksi':'Edit transaksi'}</h3>
+  <p>${esc(r.tanggal)} • ${esc(r.jenis)} • ${esc(r.pihak)} • ${rp(r.nominal)}</p>
+  <p>Saldo dan transaksi berikutnya akan dihitung ulang. Catatan audit tetap disimpan.</p>
+  ${remove?'':Object.keys(b).filter(k=>labels[k]&&!(b.idPenabung&&['nama','noHp'].includes(k))).map(k=>field(k,b[k],labels[k])).join('')+(b.sumberDana||[]).map((s,j)=>field('src'+j,s.nominal,'Patungan '+s.idPenabung)).join('')}
+  <label>Alasan koreksi<input required minlength="5" maxlength="300" name="reason"></label>
+  <button type="button" onclick="el('koreksi').close()">Kembali</button><button>${remove?'Konfirmasi hapus':'Simpan koreksi'}</button>`;
+  el('koreksi').showModal();
+}
+async function saveCorrection(e){
+  e.preventDefault();
+  const data=new FormData(e.target);
+  draft.reason=data.get('reason');
+  const b=STATE.riwayat.find(r=>r.idTransaksi===draft.id).edit;
+  for(const k of Object.keys(b)) if(data.has(k)) draft.patch[k]=typeof b[k]==='number'?Number(data.get(k)):data.get(k).trim();
+  if(!draft.remove&&b.sumberDana) draft.patch.sumberDana=b.sumberDana.map((s,i)=>({...s,nominal:Number(data.get('src'+i))}));
+  el('koreksi').close();
+  const res=await kirimAksi(draft);
+  if(res)alert(res.message);
+}
   muatData();
 </script>
 </body>
