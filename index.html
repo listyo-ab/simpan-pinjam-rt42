@@ -8,14 +8,34 @@
 <style>
 .hidden{display:none!important}
 body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{display:none!important}
-#portal article,#akses,#koreksi{background:white;border:1px solid #cbd5e1;border-radius:16px;padding:20px;margin:12px 0}
-#portal h2,#akses h3,#koreksi h3{font-weight:bold;color:#065f46;font-size:18px;margin-bottom:8px}
-#portal p,#akses p,#koreksi p{font-size:14px;margin:7px 0}
-#portal button,#akses button,#koreksi button,.ubah{background:#047857;color:white;padding:7px 12px;border-radius:8px;margin:5px 3px}
-#akses select,#koreksi input,#portal input{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;margin:5px 0 12px}
+#portal article,#koreksi{background:white;border:1px solid #cbd5e1;border-radius:16px;padding:20px;margin:12px 0}
+#portal h2,#koreksi h3{font-weight:bold;color:#065f46;font-size:18px;margin-bottom:8px}
+#portal p,#koreksi p{font-size:14px;margin:7px 0}
+#portal button,#koreksi button,.ubah{background:#047857;color:white;padding:7px 12px;border-radius:8px;margin:5px 3px}
+#koreksi input,#portal input{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;margin:5px 0 12px}
 #koreksi{margin:auto;max-width:min(94vw,510px);max-height:90vh}
 #koreksi::backdrop{background:#0f172a99}
-</style></head>
+
+#register{margin:auto;width:min(440px,94vw);border-radius:16px;padding:24px}
+#register::backdrop{background:#0f172a99}
+#register input,#legacy select{display:block;border:1px solid #cbd5e1;border-radius:8px;padding:10px;width:100%;margin:5px 0 14px}
+.person{border-top:1px solid #e2e8f0;margin-top:14px;padding-top:14px;font-size:14px}
+.person summary{display:grid;grid-template-columns:2fr 1fr 1fr auto;align-items:center;gap:12px;cursor:pointer;overflow-wrap:anywhere}
+.person small{display:block;color:#64748b;font-size:12px}
+.person button{font-weight:600;color:#047857;margin:10px 18px 0 0}
+.person[open]{background:#f8fafc;padding:14px;border-radius:10px}
+@media(max-width:650px){.person summary{grid-template-columns:1fr 1fr}.person summary strong{grid-column:1/-1}}
+#work{margin:auto;width:min(95vw,520px);max-height:90vh;border-radius:16px;padding:22px}
+#work::backdrop{background:#0f172a99}
+#work input,#work select,#work textarea{display:block;padding:10px;border:1px solid #cbd5e1;border-radius:8px;width:100%;margin:4px 0 14px}
+#work p,#queue p{margin:10px 0;color:#475569;font-size:14px}
+#work h2,#queue h2{font-size:18px;font-weight:700;color:#065f46}
+#work form{font-size:14px}
+#portal article,#queue,#work{overflow-wrap:anywhere}
+#portal .publicGrid article{margin:0}
+.publicGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
+.publicGrid b{font-size:20px;color:#047857}
+#panel-backup article{background:white;padding:20px;border-radius:14px;border:1px solid #cbd5e1;overflow-wrap:anywhere;font-size:14px}#panel-backup h2{font-size:18px;font-weight:bold;color:#065f46}#panel-backup p{margin:10px 0}</style></head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
   <!-- LOADING OVERLAY -->
@@ -77,14 +97,27 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
 
     <!-- NAVIGASI TAB -->
     <nav class="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
-      <button onclick="gantiTab('pinjaman')" id="tab-pinjaman" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-700 text-white">Pinjaman & Cicilan</button>
-      <button onclick="gantiTab('penabung')" id="tab-penabung" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 hover:bg-slate-200">Daftar Penabung</button>
+      <button onclick="gantiTab('nasabah')" id="tab-nasabah">Nasabah</button>
+      <button onclick="gantiTab('penabung')" id="tab-penabung">Tabungan</button>
+      <button onclick="gantiTab('pinjaman')" id="tab-pinjaman">Pinjaman & Cicilan</button>
       <button onclick="gantiTab('riwayat')" id="tab-riwayat" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 hover:bg-slate-200">Riwayat & Audit</button>
-      <button onclick="gantiTab('pengaturan')" id="tab-pengaturan" class="bendahara-only hidden tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 hover:bg-slate-200">Pengaturan & Akun</button>
-    </nav>
+      <button onclick="gantiTab('pengaturan')" id="tab-pengaturan" class="bendahara-only hidden tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 hover:bg-slate-200">Pengaturan</button>
+    <button onclick="gantiTab('backup')" id="tab-backup" class="hidden">Backup & Restore</button></nav><section id="panel-backup" class="hidden space-y-4"><p>Memuat status…</p></section>
 
+    <section id="panel-nasabah" class="space-y-4">
+      <div class="bg-white border rounded-xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><h2 class="font-bold text-lg">Nasabah <span id="jumlah" class="text-emerald-700"></span></h2>
+          <p class="text-sm text-slate-500">Satu akun untuk tabungan dan seluruh kontrak pinjaman.</p></div>
+          <button class="ubah" id="newMember" onclick="el('register').showModal()">+ Daftar nasabah</button>
+        </div>
+        <label class="block mt-3 text-sm"><input id="archives" type="checkbox" onchange="directory()"> Tampilkan arsip saja</label><input id="findMember" type="search" oninput="directory()" placeholder="Cari nama atau username" class="border rounded-lg p-3 w-full mt-4 text-sm">
+        <div id="members"></div>
+      </div>
+      <div id="legacy"></div>
+    </section>
     <!-- ================= TAB PINJAMAN ================= -->
-    <section id="panel-pinjaman" class="space-y-5">
+    <section id="panel-pinjaman" class="space-y-5"><div id="queue"></div>
 
       <!-- FORM CAIRKAN PINJAMAN (BENDAHARA) -->
       <div class="bendahara-only hidden bg-white rounded-xl p-5 shadow-sm border border-emerald-200 space-y-4">
@@ -96,7 +129,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
         <form id="formPinjaman" onsubmit="submitPinjaman(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Nama Peminjam</label>
-            <input type="text" id="pPeminjam" required placeholder="Contoh: Si C / Pak Budi" class="w-full border rounded-lg px-3 py-2 text-sm" />
+            <select id="pPeminjam" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white"></select>
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Model Sumber Dana</label>
@@ -150,7 +183,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
       <!-- DAFTAR PINJAMAN -->
       <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-bold text-base">Daftar Pinjaman Warga</h2>
+          <h2 class="font-bold text-base">Daftar pinjaman</h2>
           <div class="flex flex-wrap gap-2">
             <input type="text" id="cariPinjaman" oninput="renderPinjaman()" placeholder="Cari peminjam / penabung / ID..." class="border rounded-lg px-3 py-1.5 text-sm w-60" />
             <select id="filterStatusPinjaman" onchange="renderPinjaman()" class="border rounded-lg px-3 py-1.5 text-sm bg-white">
@@ -170,19 +203,15 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
       <!-- FORM SETOR / TARIK (BENDAHARA) -->
       <div class="bendahara-only hidden grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-white rounded-xl p-5 shadow-sm border border-emerald-200">
-          <h2 class="font-bold text-base text-emerald-800 mb-3">Setor Tabungan Warga</h2>
+          <h2 class="font-bold text-base text-emerald-800 mb-3">Setor tabungan</h2>
           <form onsubmit="submitSetor(event)" class="space-y-3">
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Pilih Warga (atau Daftar Baru)</label>
-              <select id="sPenabungPilih" onchange="toggleInputPenabungBaru()" class="w-full border rounded-lg px-3 py-2 text-sm bg-white"></select>
-            </div>
-            <div id="boxPenabungBaru" class="grid grid-cols-2 gap-2">
-              <input type="text" id="sNamaBaru" placeholder="Nama lengkap warga" class="border rounded-lg px-3 py-2 text-sm" />
-              <input type="text" id="sHpBaru" placeholder="No. WA (opsional)" class="border rounded-lg px-3 py-2 text-sm" />
+              <label class="block text-xs font-medium text-slate-600 mb-1">Nasabah aktif</label>
+              <select id="sPenabungPilih" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white"></select>
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Nominal Setoran (Rp)</label>
-              <input type="number" id="sNominal" required min="10000" step="1000" value="1000000" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <input type="number" id="sNominal" required min="10000" step="1000" placeholder="Masukkan nominal" class="w-full border rounded-lg px-3 py-2 text-sm" />
             </div>
             <button type="submit" class="w-full py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
               Simpan Setoran
@@ -191,7 +220,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
         </div>
 
         <div class="bg-white rounded-xl p-5 shadow-sm border border-rose-200">
-          <h2 class="font-bold text-base text-rose-800 mb-3">Tarik Tabungan Warga</h2>
+          <h2 class="font-bold text-base text-rose-800 mb-3">Tarik tabungan</h2>
           <form onsubmit="submitTarik(event)" class="space-y-3">
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Pilih Penabung</label>
@@ -209,28 +238,6 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
         </div>
       </div>
 
-      <!-- TABEL PENABUNG -->
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-bold text-base">Daftar Penabung</h2>
-          <input type="text" id="cariPenabung" oninput="renderPenabung()" placeholder="Cari nama warga..." class="border rounded-lg px-3 py-1.5 text-sm w-60" />
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
-              <tr>
-                <th class="px-3 py-2">Nama Warga</th>
-                <th class="px-3 py-2 text-right">Total Tabungan</th>
-                <th class="px-3 py-2 text-right">Terkunci Patungan</th>
-                <th class="px-3 py-2 text-right">Maks. Tarik Saat Ini</th>
-                <th class="px-3 py-2 text-right">Jasa Diterima</th>
-              </tr>
-            </thead>
-            <tbody id="tbodyPenabung" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-        <p class="text-xs text-slate-500">Catatan: Jika ada pinjaman model <strong>Pool</strong> yang aktif, nilai <em>Maks. Tarik Saat Ini</em> mengikuti sisa kas bebas kolam RT.</p>
-      </div>
     </section>
 
     <!-- ================= TAB RIWAYAT & AUDIT ================= -->
@@ -245,7 +252,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
             <option value="TARIK_TABUNGAN">Tarik Tabungan</option>
             <option value="CAIR_PINJAMAN">Pencairan Pinjaman</option>
             <option value="TOPUP_PINJAMAN">Top-Up Pinjaman</option>
-            <option value="EDIT">Edit</option><option value="BATAL">Pembatalan</option><option value="AKSES">Tautan akses</option><option value="ANGSURAN">Angsuran</option>
+            <option value="EDIT">Edit</option><option value="BATAL">Pembatalan</option><option value="AKSES">Tautan akses</option><option value="PEMILIK">Koreksi pemilik</option><option value="PROFIL">Profil</option><option value="ARSIP">Arsip akun</option><option value="PULIHKAN">Pemulihan</option><option value="PENGAJUAN">Pengajuan</option><option value="ANGSURAN">Angsuran</option>
             <option value="PELUNASAN">Pelunasan</option>
             <option value="UBAH_PENGATURAN">Ubah Pengaturan</option>
             <option value="GANTI_PIN">Ganti/Reset PIN</option>
@@ -369,7 +376,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
 
       <!-- KELOLA AKUN BENDAHARA (KHUSUS UTAMA) -->
       <div id="panelKelolaAkun" class="hidden bg-white rounded-xl p-5 shadow-sm border border-blue-200 space-y-4">
-        <div id="akses"></div><h2 class="font-bold text-base text-blue-900">Kelola Akun</h2>
+        <h2 class="font-bold text-base text-blue-900">Akun bendahara</h2>
 
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
@@ -388,7 +395,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
         </div>
 
         <form onsubmit="submitTambahAkun(event)" class="bg-blue-50 border border-blue-200 rounded-lg p-4 grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
-          <div class="md:col-span-4 text-xs font-bold text-blue-900">Tambah Akun</div>
+          <div class="md:col-span-4 text-xs font-bold text-blue-900">Tambah bendahara</div>
           <div>
             <label class="block text-xs text-slate-600 mb-1">Username (tanpa spasi)</label>
             <input type="text" id="akUser" required placeholder="bendahara2" pattern="[a-zA-Z0-9_.-]{3,30}" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
@@ -403,7 +410,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
           </div>
           <div class="flex gap-2">
             <select id="akPeran" class="border rounded-lg px-2 py-2 text-sm bg-white flex-1">
-              <option value="NASABAH">Nasabah</option><option value="PENDAMPING">Bendahara 2 (Pendamping)</option>
+              <option value="PENDAMPING">Bendahara 2 (Pendamping)</option>
               <option value="UTAMA">Utama (Penuh)</option>
             </select>
             <button type="submit" class="px-3 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold whitespace-nowrap">
@@ -414,7 +421,16 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
       </div>
     </section>
 
-  </main>
+  </main><dialog id="work"></dialog>
+<dialog id="register"><form onsubmit="registerMember(event)" class="text-sm">
+<h2 class="text-lg font-bold mb-3">Daftar nasabah</h2>
+<label>Nama lengkap<input name="namaLengkap" maxlength="120" required></label>
+<label>Nomor WA (opsional)<input name="noHp" type="tel" maxlength="24"></label>
+<label>Username unik<input name="username" pattern="[A-Za-z0-9_.\-]{3,30}" required autocomplete="off"></label>
+<label>PIN awal · minimal 8 karakter<input type="password" name="pin" minlength="8" required autocomplete="new-password"></label>
+<p class="text-slate-500">Rekening dibuka otomatis saat setoran pertama. Nasabah dapat meminjam tanpa setoran awal.</p>
+<div class="flex justify-end items-center gap-4 mt-4"><button type="button" onclick="el('register').querySelector('form').reset();el('register').close()">Batal</button><button class="ubah">Daftarkan</button></div>
+</form></dialog>
 <dialog id="koreksi"><form onsubmit="saveCorrection(event)"></form></dialog>
 
   <!-- MODAL LOGIN BENDAHARA -->
@@ -546,10 +562,16 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
   }
 
   function gantiTab(nama) {
+    const utama=SESSION?.peran==='UTAMA';
+    if(nama==='backup'){
+      if(!utama)return;
+      vaultAction6('status');
+    }
     if (nama === 'pengaturan' && !SESSION) return;
-    ['pinjaman', 'penabung', 'riwayat', 'pengaturan'].forEach(t => {
+    ['nasabah','pinjaman', 'penabung', 'riwayat', 'pengaturan','backup'].forEach(t => {
       document.getElementById('panel-' + t).classList.toggle('hidden', t !== nama);
       const btn = document.getElementById('tab-' + t);
+      if(t==='backup'&&!utama){btn.className='hidden';return}
       const isHiddenAdmin = t === 'pengaturan' && !SESSION;
       if (isHiddenAdmin) {
         btn.className = 'bendahara-only hidden tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600';
@@ -577,7 +599,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || 'Gagal memuat data.');
       if(SESSION) return;
-      if(json.data.versi!==3) throw Error('Perbarui Code.gs terlebih dahulu.');
+      if(json.data.versi!==6) throw Error('Perbarui Code.gs terlebih dahulu.');
       STATE=json.data;
       renderSemua();
     } catch (err) {
@@ -601,15 +623,24 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
         body: JSON.stringify({ revisi:STATE.revisi,...payload, auth })
       });
       const json = await res.json();
+      if (!json.ok && SESSION && json.error==='Username atau PIN salah.') {
+        SESSION=null;
+        document.body.replaceChildren();
+        location.reload();
+        return null;
+      }
       if (!json.ok) throw new Error(json.error || 'Transaksi ditolak server.');
       if(json.refresh) {
         await muatData();
         return json;
       }
-      if(json.data?.versi!==3) throw Error('Perbarui Code.gs terlebih dahulu.');
+      if(json.data?.versi!==6) throw Error('Perbarui Code.gs terlebih dahulu.');
       if (json.data) {
         STATE = json.data;
-        if(!authOverride) renderSemua();
+        if(!authOverride){
+          if(json.user&&SESSION){Object.assign(SESSION,json.user);terapkanModeAkses()}
+          renderSemua();
+        }
       }
       return json;
     } catch (err) {
@@ -645,6 +676,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
       document.getElementById('loginPin').value='';
       tutupModal('modalLogin');
       terapkanModeAkses();
+      if(SESSION.peran!=="NASABAH") gantiTab("nasabah");
       renderSemua();
     }
   }
@@ -701,9 +733,9 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
     const staff=['UTAMA','PENDAMPING'].includes(SESSION?.peran);
     document.body.classList.toggle('staff',staff);
     if(!staff) return portalView();
-    if(SESSION.peran==='UTAMA') linkView();
+    directory();queueView();
     document.getElementById('sumTabungan').textContent = rp(STATE.totalTabunganGlobal);
-    document.getElementById('sumJmlPenabung').textContent = STATE.penabung.length + ' penabung terdaftar';
+    document.getElementById('sumJmlPenabung').textContent = STATE.nasabah.length + ' nasabah · '+STATE.penabung.length+' rekening';
     document.getElementById('sumDipinjam').textContent = rp(STATE.totalDipinjamGlobal);
     document.getElementById('sumTersediaGlobal').textContent = 'Kas bebas: ' + rp(STATE.globalPoolAvailable);
     document.getElementById('sumJasa').textContent = rp(STATE.penabung.reduce((a, b) => a + b.totalJasa, 0));
@@ -712,9 +744,9 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
     document.getElementById('badgeAturanAktif').textContent =
       `Akad Baru: Bunga ${s.bungaPersen}%/bln • ${s.porsiPenabungPersen}% Penabung : ${s.porsiKasPersen}% Kas RT`;
 
-    isiDropdownPengajuan();
     isiDropdownPenabung();
-    renderPenabung();
+    isiDropdownPengajuan();
+
     renderPinjaman();
     renderRiwayat();
     renderPengaturanDanAkun();
@@ -777,7 +809,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
   }
 
   function tambahBarisPatungan(ctx, doRender = true) {
-    const firstId = STATE.penabung.length ? STATE.penabung[0].id : '';
+    const firstId = activeTabs().length ? activeTabs()[0].id : '';
     patunganRows[ctx].push({ idPenabung: firstId, nominal: 0 });
     if (doRender) renderBarisPatungan(ctx);
   }
@@ -795,7 +827,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
 
   function isiOtomatisPatungan(ctx) {
     let sisa = Math.round(targetNominalPatungan(ctx));
-    const sorted = [...STATE.penabung]
+    const sorted = [...activeTabs()]
       .filter(p => p.danaBebasNonPatungan > 0)
       .sort((a, b) => b.danaBebasNonPatungan - a.danaBebasNonPatungan);
     const baru = [];
@@ -807,13 +839,13 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
         sisa -= ambil;
       }
     }
-    patunganRows[ctx] = baru.length ? baru : [{ idPenabung: STATE.penabung[0]?.id || '', nominal: 0 }];
+    patunganRows[ctx] = baru.length ? baru : [{ idPenabung: activeTabs()[0]?.id || '', nominal: 0 }];
     renderBarisPatungan(ctx);
   }
 
   function renderBarisPatungan(ctx) {
     const container = document.getElementById(ctx === 'new' ? 'rowsPatunganNew' : 'rowsPatunganTopUp');
-    if (!STATE.penabung.length) {
+    if (!activeTabs().length) {
       container.innerHTML = '<div class="text-xs text-rose-600">Belum ada penabung terdaftar.</div>';
       updateStatusPatungan(ctx);
       return;
@@ -822,7 +854,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
     container.innerHTML = patunganRows[ctx].map((r, idx) => `
       <div class="flex flex-wrap gap-2 items-center">
         <select onchange="ubahBarisPatungan('${ctx}', ${idx}, 'idPenabung', this.value)" class="flex-1 min-w-[180px] border rounded-lg px-2 py-1.5 text-xs bg-white">
-          ${STATE.penabung.map(p => `<option value="${esc(p.id)}" ${p.id === r.idPenabung ? 'selected' : ''}>${esc(p.nama)} (Bebas: ${rp(p.danaBebasNonPatungan)})</option>`).join('')}
+          ${activeTabs().map(p => `<option value="${esc(p.id)}" ${p.id === r.idPenabung ? 'selected' : ''}>${esc(p.nama)} @${esc(p.owner)} (Bebas: ${rp(p.danaBebasNonPatungan)})</option>`).join('')}
         </select>
         <input type="number" min="0" step="1000" value="${r.nominal || ''}" placeholder="Nominal Rp" oninput="ubahBarisPatungan('${ctx}', ${idx}, 'nominal', this.value)" class="w-36 border rounded-lg px-2 py-1.5 text-xs bg-white" />
         ${patunganRows[ctx].length > 1 ? `<button type="button" onclick="hapusBarisPatungan('${ctx}', ${idx})" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-xs font-bold">×</button>` : ''}
@@ -880,47 +912,19 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
   }
 
   // ==================== RENDER PENABUNG, PINJAMAN, RIWAYAT ====================
-  function isiDropdownPenabung() {
-    const selSetor = document.getElementById('sPenabungPilih');
-    const selTarik = document.getElementById('tPenabungPilih');
-    const prevSetor = selSetor.value;
-    const prevTarik = selTarik.value;
-
-    selSetor.innerHTML = '<option value="">+ Daftar Penabung Baru</option>' +
-      STATE.penabung.map(p => `<option value="${esc(p.id)}">${esc(p.nama)} (Saldo: ${rp(p.totalTabungan)})</option>`).join('');
-    if (prevSetor) selSetor.value = prevSetor;
-
-    selTarik.innerHTML = STATE.penabung.length
-      ? STATE.penabung.map(p => `<option value="${esc(p.id)}">${esc(p.nama)} (Maks Tarik: ${rp(p.maksTarikSekarang)})</option>`).join('')
-      : '<option value="">Belum ada penabung</option>';
-    if (prevTarik) selTarik.value = prevTarik;
-
-    toggleInputPenabungBaru();
-  }
-
-  function toggleInputPenabungBaru() {
-    document.getElementById('boxPenabungBaru').classList.toggle('hidden', Boolean(document.getElementById('sPenabungPilih').value));
-  }
-
-  function renderPenabung() {
-    const q = (document.getElementById('cariPenabung').value || '').toLowerCase();
-    const list = STATE.penabung.filter(p => p.nama.toLowerCase().includes(q));
-    const tbody = document.getElementById('tbodyPenabung');
-
-    if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-slate-400">Belum ada data penabung.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = list.map(p => `
-      <tr class="hover:bg-slate-50">
-        <td class="px-3 py-2.5 font-medium">${esc(p.nama)}${SESSION ? `<div class="text-xs text-slate-400">${esc(p.noHp || '-')}</div>` : ''}</td>
-        <td class="px-3 py-2.5 text-right font-semibold">${rp(p.totalTabungan)}</td>
-        <td class="px-3 py-2.5 text-right text-blue-700">${rp(p.terkunciPatungan)}</td>
-        <td class="px-3 py-2.5 text-right text-emerald-700 font-semibold">${rp(p.maksTarikSekarang)}</td>
-        <td class="px-3 py-2.5 text-right text-amber-700 font-semibold">${rp(p.totalJasa)}</td>
-      </tr>
-    `).join('');
+  function activeTabs(){return STATE.penabung.filter(p=>p.enabled)}
+  let depositOptions=[];
+  function isiDropdownPenabung(){
+    const active=STATE.nasabah.filter(a=>a.aktif);
+    depositOptions=active.flatMap(a=>{
+      const tabs=activeTabs().filter(t=>t.owner===a.username);
+      return (tabs.length?tabs:[null]).map(t=>({nasabah:a.username,idPenabung:t?.id||'',label:a.namaLengkap+' (@'+a.username+') · '+(t?rp(t.totalTabungan)+(tabs.length>1?' '+t.id:''):'Setoran pertama')}));
+    });
+    const empty='<option value="">Pilih nasabah aktif</option>';
+    el('sPenabungPilih').innerHTML=empty+depositOptions.map((o,i)=>`<option value="${i}">${esc(o.label)}</option>`).join('');
+    el('tPenabungPilih').innerHTML=empty+activeTabs().map(t=>`<option value="${esc(t.id)}">${esc(t.nama)} (@${esc(t.owner)}) · Maks. ${rp(t.maksTarikSekarang)} · ${esc(t.id)}</option>`).join('');
+    el('pPeminjam').innerHTML=empty+active.map(a=>`<option value="${esc(a.username)}">${esc(a.namaLengkap)} (@${esc(a.username)})</option>`).join('');
+    patunganRows.new=[];patunganRows.topup=[];
   }
 
   function renderPinjaman() {
@@ -957,7 +961,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="font-bold text-slate-900">${esc(p.peminjam)}</span>
+                <span class="font-bold text-slate-900">${esc(p.peminjam)} · ${p.enabled?'@'+esc(p.owner):'Akses belum aktif'}</span>
                 <span class="text-xs px-2 py-0.5 rounded-full font-semibold ${p.status === 'AKTIF' ? 'bg-blue-100 text-blue-800' : 'bg-emerald-100 text-emerald-800'}">${esc(p.status)}</span>
                 <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${esc(p.modelSistem)}</span>
                 <span class="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">${esc(p.skemaBunga)} ${p.bungaPersen}%/bln</span>
@@ -967,7 +971,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
             </div>
             <div class="flex flex-wrap gap-1.5">
               <button onclick="salinWA('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium">Salin Info WA</button>
-              ${isAdmin && p.status === 'AKTIF' ? `
+              ${isAdmin && p.enabled && p.status === 'AKTIF' ? `
                 <button onclick="bukaModalTopUp('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-800 text-xs font-semibold">+ Top-Up</button>
                 <button onclick="bukaModalBayar('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">Bayar Angsuran</button>
               ` : ''}
@@ -1067,7 +1071,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
     panelAkun.classList.toggle('hidden', !isUtama);
     if (isUtama) {
       const tbody = document.getElementById('tbodyAkun');
-      tbody.innerHTML = (STATE.akunList || []).map(a => `
+      tbody.innerHTML = (STATE.akunList || []).filter(a=>a.peran!=="NASABAH").map(a => `
         <tr class="text-xs">
           <td class="px-3 py-2 font-mono font-semibold">${esc(a.username)}</td>
           <td class="px-3 py-2">${esc(a.namaLengkap)}</td>
@@ -1169,17 +1173,17 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
   // ==================== SUBMIT TRANSAKSI ====================
   async function submitSetor(e) {
     e.preventDefault();
+    const selected=depositOptions[el('sPenabungPilih').value];
+    if(selected&&!selected.idPenabung&&STATE.penabung.some(t=>!t.owner)&&!confirm('Masih ada rekening lama tanpa pemilik. Pastikan nasabah ini belum mempunyai rekening sebelumnya. Lanjut buka rekening?'))return;
+    if(!selected||!confirm('Setor '+rp(el('sNominal').value)+' untuk '+selected.label+'?'))return;
     const res = await kirimAksi({
       action: 'setorTabungan',
-      idPenabung: document.getElementById('sPenabungPilih').value,
-      nama: document.getElementById('sNamaBaru').value.trim(),
-      noHp: document.getElementById('sHpBaru').value.trim(),
+      ...depositOptions[el('sPenabungPilih').value],
       nominal: Number(document.getElementById('sNominal').value)
     });
     if (res) {
       alert(res.message);
-      document.getElementById('sNamaBaru').value = '';
-      document.getElementById('sHpBaru').value = '';
+      el('sNominal').value='';
     }
   }
 
@@ -1204,7 +1208,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
     const pokok = Number(document.getElementById('pPokok').value);
     const payload = {
       action: 'cairkanPinjaman',
-      peminjam: document.getElementById('pPeminjam').value.trim(),
+      nasabah: document.getElementById('pPeminjam').value.trim(),
       modelSistem,
       skemaBunga: document.getElementById('pSkema').value,
       pokok,
@@ -1214,6 +1218,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
     if (modelSistem === 'PATUNGAN') {
       payload.sumberDana = patunganRows.new.filter(r => r.idPenabung && r.nominal > 0);
     }
+    if(!confirm('Cairkan '+rp(pokok)+' untuk '+el('pPeminjam').selectedOptions[0].textContent+'?'))return;
     const res = await kirimAksi(payload);
     if (res) {
       alert(res.message);
@@ -1393,7 +1398,7 @@ const el=id=>document.getElementById(id);
 function portalView(){
   const s=STATE.settings;
   if(!SESSION){
-    el('portal').innerHTML=`<article><h2>Informasi umum</h2>
+    el('portal').innerHTML=`<div class="publicGrid">${(STATE.ringkas||[]).map((v,i)=>`<article><p>${['Total tabungan warga','Dana sedang dipinjam','Total jasa penabung','Kas RT'][i]}</p><b>${esc(v)}</b></article>`).join('')}</div><article><h2>Informasi umum</h2><p>Angka ditampilkan sebagai rentang perkiraan. Jt berarti juta rupiah.</p><h2>Aturan pinjaman</h2>
       <p>Bunga akad baru <b>${s.bungaPersen}% per bulan</b>. Jasa dibagi ${s.porsiPenabungPersen}% untuk penabung dan ${s.porsiKasPersen}% untuk kas RT.</p>
       <p>Masuk dengan akun pribadi untuk melihat tabungan, pinjaman, dan riwayat Anda. Hubungi bendahara jika belum memiliki akun.</p>
       <button onclick="bukaModalLogin()">Masuk ke akun saya</button></article>`;
@@ -1402,12 +1407,18 @@ function portalView(){
   el('portal').innerHTML=`<article><h2>Tabungan saya</h2>${STATE.penabung.map(p=>`
     <p>${esc(p.nama)} • ${esc(p.id)}</p><b class="text-2xl">${rp(p.totalTabungan)}</b>
     <p>Jasa terkumpul ${rp(p.totalJasa)} · Dana terikat ${rp(p.terkunciPatungan)}</p><hr>`).join('')||'Belum ada tabungan tertaut.'}</article>
-    <article><h2>Pinjaman saya</h2>${STATE.pinjaman.map(p=>`
+    <article><h2>Pinjaman saya</h2><button onclick="applyLoan('BARU')">Ajukan pinjaman baru</button><p>Saldo berubah setelah bendahara mengonfirmasi transaksi.</p>${STATE.pinjaman.map(p=>`
     <p>${esc(p.id)} • ${esc(p.status)} · Cair ${esc(p.tanggalCair)}</p><b>Sisa pokok ${rp(p.sisaPokok)}</b>
     <p>Pokok awal ${rp(p.pokokAwal)} · Cicilan pokok ${rp(p.cicilanBulanan)} · Tenor ${p.tenorBulan} bulan</p>
-    <p>Bunga ${p.bungaPersen}% per bulan (${esc(p.skemaBunga)}) · Sudah dibayar ${rp(p.totalBungaBayar)} bunga</p><hr>`).join('')||'Belum ada kontrak tertaut.'}</article>
+    <p>Bunga ${p.bungaPersen}% per bulan (${esc(p.skemaBunga)}) · Sudah dibayar ${rp(p.totalBungaBayar)} bunga</p>
+    ${p.status==='AKTIF'?`<p>Pelunasan termasuk bunga <b>${rp(p.pelunasan)}</b></p>
+    <button onclick="applyLoan('TAMBAH',${STATE.pinjaman.indexOf(p)})">Tambah pinjaman</button>
+    <button onclick="applyLoan('LUNASI',${STATE.pinjaman.indexOf(p)})">Ajukan pelunasan</button>`:''}<hr>`).join('')||'Belum ada kontrak tertaut.'}</article>
+    <article><h2>Pengajuan saya</h2>${(STATE.pengajuan||[]).map((q,i)=>`<p>${summaryRequest(q)} · <b>${esc(q.status)}</b>
+    ${q.status==='MENUNGGU'?`<button onclick="withdraw(${i})">Tarik pengajuan</button>`:''}</p>`).reverse().join('')||'Belum ada pengajuan.'}</article>
     <article><h2>Riwayat saya</h2><p>Setoran dan penarikan tersedia sejak jurnal baru digunakan. Angsuran mencakup bunga.</p>
     ${STATE.riwayat.map(r=>`<p>${esc(r.tanggal)} · ${esc(r.jenis)} · ${esc(r.idPinjaman)} <b>${rp(r.nominal)}</b></p>`).join('')||'Belum ada transaksi.'}</article>
+    <article><details><summary>Log aktivitas saya</summary>${(STATE.log||[]).map(r=>`<p>${esc(r.waktu)} · ${esc(r.aksi)}</p>`).join('')||'Belum ada aktivitas.'}</details></article>
     <article><h2>Ubah PIN saya</h2><form onsubmit="changePin(event)"><input required type="password" minlength="8" placeholder="PIN baru minimal 8 karakter"><input required type="password" placeholder="Ulangi PIN baru"><button>Simpan PIN</button></form></article>`;
 }
 async function changePin(e){
@@ -1417,33 +1428,129 @@ async function changePin(e){
   const res=await kirimAksi({action:'ubahPinSendiri',pinBaru});
   if(res){SESSION.pin=pinBaru;alert(res.message)}
 }
-let records=[];
-function linkView(){
-  records=[...STATE.penabung.map(p=>['TAB',p.id,p.nama]),...STATE.pinjaman.map(p=>['PJM',p.id,p.peminjam])];
-  el('akses').innerHTML=`<h3>Akses pribadi nasabah</h3><p>Buat akun Nasabah di bawah, lalu tautkan setiap tabungan dan kontrak miliknya. Periksa identitas dan ID meskipun nama sama.</p>
-  <select id="record" onchange="ownerView()">${records.map(([t,id,n],i)=>`<option value="${i}">${t} · ${esc(n)} · ${esc(id)}</option>`).join('')}</select>
-  <select id="owner"><option value="">Tanpa akses / lepas tautan</option>${STATE.akunList.filter(a=>a.peran==='NASABAH').map(a=>`<option value="${esc(a.username)}">${esc(a.namaLengkap)} (${esc(a.username)})</option>`).join('')}</select>
-  <button onclick="saveOwner()">Simpan akses</button>`;
-  ownerView();
+
+async function registerMember(e){
+  e.preventDefault();
+  const f=e.target, body=Object.fromEntries(new FormData(f));
+  if(STATE.nasabah.some(a=>a.namaLengkap.toLowerCase()===body.namaLengkap.trim().toLowerCase())&&!confirm('Nama sudah ada. Sudah dipastikan orangnya berbeda?'))return;
+  el('register').close();
+  const res=await kirimAksi({...body,action:'daftarNasabah'});
+  f.elements.pin.value='';
+  if(!res)return el('register').showModal();
+  f.reset();el('archives').checked=false;el('findMember').value=body.username.trim();directory();
+  const card=el('members').querySelector('details');if(card)card.open=true;
 }
-function ownerView(){
-  const [t,id]=records[el('record').value]||[];
-  el('owner').value=el('owner').dataset.old=STATE.links.find(r=>r[0]===t&&r[1]===id)?.[2]||'';
+let unresolved=[];
+function directory(){
+  const main=SESSION.peran==='UTAMA',q=el('findMember').value.trim().toLowerCase();
+  el('newMember').classList.toggle('hidden',!main);
+  el('jumlah').textContent=STATE.nasabah.length;
+  el('members').innerHTML=STATE.nasabah.map((a,i)=>{
+    const u=a.username;
+    if(!!a.arsip!==el('archives').checked)return '';
+    if(!(a.namaLengkap+' '+u).toLowerCase().includes(q))return '';
+    const tabs=STATE.penabung.filter(t=>t.owner===u),loans=STATE.pinjaman.filter(t=>t.owner===u);
+    return `<details class="person"><summary><strong>${esc(a.namaLengkap)}<small>@${esc(u)} · ${a.aktif?'Aktif':'Nonaktif'}</small></strong>
+      <span><small>Tabungan</small>${rp(tabs.reduce((s,t)=>s+t.totalTabungan,0))}</span>
+      <span><small>Sisa pinjaman</small>${rp(loans.reduce((s,t)=>s+t.sisaPokok,0))}</span><span class="text-emerald-700">Detail ⌄</span></summary>
+      <p class="mt-3">WA · ${esc(a.noHp||tabs[0]?.noHp||"Belum diisi")}</p>
+      ${tabs.map(t=>`<p class="mt-3 break-all">${esc(t.id)} · Saldo ${rp(t.totalTabungan)} · Terikat ${rp(t.terkunciPatungan)} · Maks. tarik ${rp(t.maksTarikSekarang)} · Jasa ${rp(t.totalJasa)}</p>`).join('')}
+      ${loans.map(t=>`<p class="mt-2 break-all">${esc(t.id)} · ${esc(t.status)} · Sisa ${rp(t.sisaPokok)}</p>`).join('')}
+      ${a.aktif?`<button onclick="startFor(${i},'setor')">Setor</button>${tabs.length?`<button onclick="startFor(${i},'tarik')">Tarik</button>`:''}<button onclick="startFor(${i},'pinjam')">Pinjaman baru</button>`:''}
+      ${main&&a.arsip?`<button onclick="manage(${i},'pulihkan')">Pulihkan akun</button>`:''}
+      ${main&&!a.arsip?`<button onclick="manage(${i},'profil')">Edit profil</button>
+      ${tabs.length+loans.length?`<button onclick="manage(${i},'pemilik')">Koreksi pemilik</button>`:''}
+      <button style="color:#be123c" onclick="manage(${i},'arsip')">Hapus ke arsip</button>
+      <button onclick="resetPinAkun(STATE.nasabah[${i}].username)">Reset PIN</button><button onclick="toggleStatusAkun(STATE.nasabah[${i}].username,${!a.aktif})">${a.aktif?'Nonaktifkan':'Aktifkan'}</button>`:''}</details>`;
+  }).join('')||'<p class="mt-4 text-sm text-slate-500">Tidak ada nasabah yang sesuai.</p>';
+  unresolved=[...STATE.penabung.filter(t=>!t.owner).map(t=>['TAB',t.id,t.nama]),...STATE.pinjaman.filter(t=>!t.owner).map(t=>['PJM',t.id,t.peminjam])];
+  el('legacy').innerHTML=!main||!unresolved.length?'':`<details class="rounded-xl bg-amber-50 p-4 text-sm"><summary class="font-semibold cursor-pointer">${unresolved.length} data lama perlu verifikasi</summary>
+  <p class="my-3">Cocokkan ID dan bukti transaksi sebelum memilih pemilik. Penetapan ini memberi akses ke riwayat pribadi.</p>
+  <select id="legacyId"><option value="">Pilih data lama</option>${unresolved.map(([t,id,n],i)=>`<option value="${i}">${t} · ${esc(n)} · ${esc(id)}</option>`).join('')}</select>
+  <select id="legacyUser"><option value="">Pilih pemilik</option>${STATE.nasabah.filter(a=>a.aktif).map(a=>`<option value="${esc(a.username)}">${esc(a.namaLengkap)} (@${esc(a.username)})</option>`).join('')}</select>
+  <button class="ubah" onclick="assignLegacy()">Tetapkan pemilik</button></details>`;
 }
-async function saveOwner(){
-  const row=records[el('record').value];
-  if(!row)return;
-  const [type,id,n]=row,target=el('owner').value,old=el('owner').dataset.old;
-  if(confirm(n+' • '+id+'\nAkses dari '+(old||'-')+' menjadi '+(target||'tanpa akses')+'?')){
-    const res=await kirimAksi({action:'tautkan',type,id,target,old});
-    if(res)alert(res.message);
-  }
+function startFor(i,mode){
+  const u=STATE.nasabah[i].username,tabs=activeTabs().filter(t=>t.owner===u);
+  gantiTab(mode==='pinjam'?'pinjaman':'penabung');
+  const field=el(mode==='pinjam'?'pPeminjam':mode==='setor'?'sPenabungPilih':'tPenabungPilih');
+  field.value=mode==='pinjam'?u:tabs.length>1?'':mode==='setor'?depositOptions.findIndex(o=>o.nasabah===u):tabs[0].id;
+  field.focus();field.scrollIntoView({block:'center'});
+}
+async function assignLegacy(){
+  const row=unresolved[el('legacyId').value],target=el('legacyUser').value;
+  if(!row||!target)return alert('Pilih data dan pemilik.');
+  const [type,id,n]=row;
+  if(confirm('Berikan akses '+n+' • '+id+' kepada @'+target+'?'))await kirimAksi({action:'tautkan',type,id,target,old:''});
+}
+
+function work(title,html,submit,run){
+  const box=el('work');
+  box.innerHTML=`<form><h2>${esc(title)}</h2>${html}<div class="flex items-center justify-end gap-4 mt-4"><button type="button" onclick="el('work').close()">Kembali</button><button class="ubah">${esc(submit)}</button></div></form>`;
+  box.querySelector('form').onsubmit=async e=>{
+    e.preventDefault();
+    const body=run(Object.fromEntries(new FormData(e.target)));
+    if(!body)return;
+    box.close();
+    const res=await kirimAksi(body);
+    if(res)alert(res.message);else box.showModal();
+  };
+  box.showModal();
+}
+function manage(i,action){
+  const a=STATE.nasabah[i],target=a.username;
+  const list=[...STATE.penabung.filter(x=>x.owner===target).map(x=>['TAB',x.id,x.totalTabungan]),...STATE.pinjaman.filter(x=>x.owner===target).map(x=>['PJM',x.id,x.sisaPokok])];
+  const title={profil:'Edit profil',arsip:'Hapus ke arsip',pulihkan:'Pulihkan akun',pemilik:'Koreksi pemilik'}[action];
+  let html=`<p>${esc(a.namaLengkap)} · @${esc(target)}</p>`;
+  if(action==='profil')html+=`<label>Nama lengkap<input required maxlength="120" name="namaLengkap" value="${esc(a.namaLengkap)}"></label><label>WhatsApp<input name="noHp" value="${esc(a.noHp)}"></label><p>Username tetap menjadi identitas akun.</p>`;
+  if(action==='arsip')html+='<p>Login dihentikan. Akun dapat dipulihkan, riwayat tetap ada. Akun dengan saldo atau kewajiban belum selesai tidak bisa diarsipkan.</p>';
+  if(action==='pulihkan')html+='<p>Akun akan aktif kembali dengan PIN sebelumnya.</p>';
+  if(action==='pemilik')html+=`<label>Rekening atau kontrak<select name="row" required><option value="">Pilih ID</option>${list.map(([t,id,n],j)=>`<option value="${j}">${t} · ${esc(id)} · ${rp(n)}</option>`).join('')}</select></label>
+    <label>Pemilik baru<select name="next" required><option value="">Pilih tujuan</option><option value="!">Cabut akses dan kembalikan ke verifikasi</option>${STATE.nasabah.filter(x=>x.aktif&&x.username!==target).map(x=>`<option value="${esc(x.username)}">${esc(x.namaLengkap)} (@${esc(x.username)})</option>`).join('')}</select></label>
+    <p>Seluruh riwayat ID ini mengikuti pemilik baru. Nominal tidak berubah. Pengajuan kontrak yang menunggu akan dibatalkan.</p>`;
+  work(title,html+'<label>Alasan<textarea name="reason" minlength="5" maxlength="300" required></textarea></label>',title,b=>{
+    if(action!=='pemilik')return {action,target,...b};
+    const [type,id]=list[b.row];
+    if(confirm(id+' • @'+target+' → '+(b.next==='!'?'tanpa pemilik':'@'+b.next)+'?'))return {action,type,id,old:target,target:b.next==='!'?'':b.next,reason:b.reason};
+  });
+}
+function applyLoan(kind,i){
+  const p=STATE.pinjaman[i],close=kind==='LUNASI';
+  work(close?'Ajukan pelunasan':p?'Tambah pinjaman':'Pinjaman baru',
+    `<p>${esc(p?.id||'Akad baru')} · ${esc(p?.skemaBunga||STATE.settings.defaultSkemaBunga)} · ${p?.bungaPersen??STATE.settings.bungaPersen}% per bulan</p>`+
+    (close?`<p>Sisa pokok ${rp(p.sisaPokok)} + bunga ${rp(p.pelunasan-p.sisaPokok)} = <b>${rp(p.pelunasan)}</b></p><p>Kontrak ditutup setelah bendahara menerima dan mengonfirmasi pembayaran penuh.</p>`:
+    '<label>Nominal (Rp)<input type="number" required min="10000" step="1000" name="amount"></label><label>Tenor baru (bulan)<input type="number" required min="1" max="120" name="tenor"></label>'),
+    'Kirim pengajuan',b=>({action:'ajukan',kind,loan:p?.id,amount:Number(b.amount),tenor:Number(b.tenor)}));
+}
+function summaryRequest(q){
+  return `${esc(q.created)} · ${esc(q.kind)} ${esc(q.loan)} · ${rp(q.amount)}${q.tenor?' · '+q.tenor+' bulan · '+esc(q.scheme)+' '+q.rate+'% · Pokok/bulan '+rp(Math.ceil((q.principal+q.amount)/q.tenor)):''}`;
+}
+async function withdraw(i){
+  if(confirm('Tarik pengajuan ini?'))await kirimAksi({action:'tarikUsulan',id:STATE.pengajuan[i].id});
+}
+function queueView(){
+  const list=STATE.pengajuan||[];
+  el('tab-pinjaman').textContent='Pinjaman & Cicilan'+(list.length?' ('+list.length+')':'');
+  el('queue').innerHTML=list.length?`<article class="bg-white rounded-xl p-5 border"><h2>Menunggu konfirmasi</h2>${list.map((q,i)=>`<p><b>@${esc(q.user)}</b> · ${summaryRequest(q)} <button class="ubah" onclick="decide(${i})">Periksa</button></p>`).join('')}</article>`:'';
+}
+function decide(i){
+  const q=STATE.pengajuan[i],p=STATE.pinjaman.find(t=>t.id===q.loan);
+  const close=q.kind==='LUNASI',tabs=activeTabs();
+  const split=!close&&(p?.modelSistem||STATE.settings.defaultModelSistem)==='PATUNGAN';
+  work('Periksa pengajuan',`<p>@${esc(q.user)} · ${summaryRequest(q)}</p>
+    <label>Keputusan<select required name="choice"><option value="">Pilih keputusan</option><option value="no">Tolak</option><option value="yes">${close?'Pembayaran penuh diterima':'Pencairan dikonfirmasi'}</option></select></label>`+
+    (split?'<p>Jika disetujui, isi sumber patungan sebesar nominal pengajuan.</p>'+tabs.map((t,j)=>`<label>${esc(t.nama)} (@${esc(t.owner)}) · Bebas ${rp(t.danaBebasNonPatungan)}<input type="number" min="0" name="src${j}"></label>`).join(''):''),
+    'Simpan keputusan',b=>{
+      const approve=b.choice==='yes';
+      if(!confirm(approve?'Konfirmasi transaksi '+rp(q.amount)+' untuk @'+q.user+'? Saldo akan berubah.':'Tolak pengajuan?'))return;
+      return {action:'putuskan',id:q.id,approve,sumberDana:split?tabs.map((t,j)=>({idPenabung:t.id,nominal:Number(b['src'+j])})).filter(s=>s.nominal>0):undefined};
+    });
 }
 let draft;
 function correct(i,remove){
   const r=STATE.riwayat[i],b=r.edit;
   draft={action:'koreksi',id:r.idTransaksi,revisi:STATE.revisi,remove,patch:{}};
-  const labels={nama:'Nama penabung',noHp:'Nomor HP',nominal:'Nominal',peminjam:'Peminjam',pokok:'Pokok awal',tenorBulan:'Tenor bulan',cicilanBulanan:'Cicilan pokok',nominalTambah:'Tambahan pinjaman',bayarPokok:'Pokok dibayar'};
+  const labels={nominal:'Nominal',pokok:'Pokok awal',tenorBulan:'Tenor bulan',cicilanBulanan:'Cicilan pokok',nominalTambah:'Tambahan pinjaman',bayarPokok:'Pokok dibayar'};
   const field=(k,v,label)=>`<label>${esc(label)}<input name="${k}" type="${typeof v==='number'?'number':'text'}" value="${esc(v)}" ${k==='noHp'?'':'required'}></label>`;
   el('koreksi').querySelector('form').innerHTML=`<h3>${remove?'Hapus transaksi':'Edit transaksi'}</h3>
   <p>${esc(r.tanggal)} • ${esc(r.jenis)} • ${esc(r.pihak)} • ${rp(r.nominal)}</p>
@@ -1464,6 +1571,112 @@ async function saveCorrection(e){
   const res=await kirimAksi(draft);
   if(res)alert(res.message);
 }
+
+
+let vault6=[];
+async function api6(op,body={}){
+  setLoading(true,'Memproses cadangan…');
+  try{
+    const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({...body,action:'backup6',op,auth:{username:SESSION.username,pin:SESSION.pin}})});
+    const json=await res.json();
+    if(!json.ok)throw Error(json.error);
+    return json.result;
+  }finally{setLoading(false)}
+}
+async function vaultAction6(op,i){
+  try{
+    const file=vault6[i];
+    if(op==='save')await api6('save');
+    if(op==='schedule'){
+      if(!confirm(i?'Aktifkan backup setiap malam?':'Hentikan backup otomatis?'))return;
+      await api6('schedule',{on:i});
+    }
+    if(op==='preview')return await compare6({id:file.id});
+    if(op==='download')return password6('download',file);
+    const {ready,files,health,auto,audit}=await api6('status');
+    vault6=files;
+    el('panel-backup').innerHTML=`<article><div class="flex flex-wrap justify-between gap-3"><h2>Kesehatan data</h2><button class="ubah" onclick="vaultAction6('status')">Periksa ulang</button></div>
+      <p>${health.errors.length?'Ditemukan masalah pembukuan':'Tidak ditemukan selisih pada pemeriksaan yang dijalankan.'}</p>
+      ${messages6(health)}</article>
+      <article><h2>Backup & pemulihan</h2>
+      ${ready?`<p>Google Drive privat · Jadwal ${auto?'aktif, sekitar pukul 23.00 WIB':'nonaktif'}</p>
+      <button class="ubah" onclick="vaultAction6('save')">Backup sekarang</button>
+      <button class="ubah" onclick="vaultAction6('schedule',${!auto})">${auto?'Matikan':'Aktifkan'} jadwal</button>
+      <button class="ubah" onclick="password6('import')">Buka file terenkripsi</button>
+      <p>Retensi otomatis 30 harian, 12 mingguan dan 24 bulanan. Backup manual dan sebelum restore tetap disimpan.</p>
+      ${files.map((f,j)=>`<div class="border-t py-3"><b>${esc(f.kind)}</b> · ${date6(f.time)} · ${Math.ceil(f.size/1024)} KB
+      <div><button class="ubah" onclick="vaultAction6('preview',${j})">Periksa & bandingkan</button>
+      <button class="ubah" onclick="vaultAction6('download',${j})">Unduh terenkripsi</button></div></div>`).join('')||'Belum ada cadangan.'}`:'Pemilik perlu menjalankan siapkanBackupV6 satu kali di editor Apps Script.'}</article>
+      <article><h2>Audit backup terakhir</h2>${audit.map(r=>`<p>${r.map(esc).join(' · ')}</p>`).join('')||'Belum ada aktivitas.'}</article>`;
+  }catch(e){alert('Backup • '+e.message)}
+}
+function date6(v){return new Date(v).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB'}
+function messages6(h){
+  return h.errors.map(x=>`<p class="text-rose-700">${esc(x)}</p>`).join('')+
+    h.warnings.map(x=>`<p class="text-amber-800">${esc(x)}</p>`).join('');
+}
+function form6(title,fields,submit,fn){
+  const box=el('work');
+  box.innerHTML=`<form><h2>${esc(title)}</h2>${fields}<div><button type="button" onclick="el('work').close()">Batal</button> <button class="ubah">${esc(submit)}</button></div></form>`;
+  box.querySelector('form').onsubmit=async e=>{
+    e.preventDefault();
+    const body=Object.fromEntries(new FormData(e.target));e.target.reset();box.close();
+    try{await fn(body)}catch(err){alert(err.message)}
+  };
+  box.showModal();
+}
+async function compare6(source){
+  const {preview:p}=await api6('preview',source);
+  const num=(k,v)=>['Tabungan','Pinjaman','Kas','Jasa'].includes(k)?rp(v):v;
+  const html=`<p>${date6(p.date)}</p><table class="w-full text-right"><thead><tr><th>Data</th><th>Sekarang</th><th>Hasil restore</th></tr></thead>
+  <tbody>${Object.keys(p.before).map(k=>`<tr><td>${esc(k)}</td><td>${num(k,p.before[k])}</td><td>${num(k,p.after[k])}</td></tr>`).join('')}</tbody></table>
+  <p><b>${p.changed} baris riwayat saat ini akan berubah atau hilang. ${p.detached} tautan perlu verifikasi ulang.</b></p>
+  ${messages6(p)}
+  <p>PIN dan akses akun saat ini dipertahankan. Transaksi sesudah tanggal tersebut dapat hilang. Cadangan pengaman dibuat sebelum penulisan.</p>`;
+  if(p.errors.length)return form6('Pemulihan diblokir',html,'Tutup',()=>{});
+  form6('Bandingkan sebelum restore',html+'<label>PIN Bendahara Utama<input type="password" name="pinUlang" required autocomplete="off"></label><label>Ketik RESTORE untuk melanjutkan<input name="confirm" pattern="RESTORE" required></label>','Pulihkan data',async b=>{
+    await api6('restore',{...source,...b,token:p.token});
+    alert('Pemulihan selesai dan data sudah dibaca ulang. Silakan masuk kembali.');
+    location.reload();
+  });
+}
+function b646(a){
+  let out='';
+  for(let n=0;n<a.length;n+=8192)out+=String.fromCharCode(...a.subarray(n,n+8192));
+  return btoa(out);
+}
+const bytes6=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function crypt6(input,password,encrypt){
+  if(!window.crypto?.subtle)throw Error('Gunakan HTTPS untuk enkripsi.');
+  const enc=new TextEncoder(),obj=encrypt?{}:JSON.parse(input);
+  if(!encrypt&&obj.format!=='SP6-AESGCM-1')throw Error('Format berkas tidak dikenal.');
+  const salt=encrypt?crypto.getRandomValues(new Uint8Array(16)):bytes6(obj.salt);
+  const iv=encrypt?crypto.getRandomValues(new Uint8Array(12)):bytes6(obj.iv);
+  const base=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  if(encrypt){
+    const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(input));
+    return JSON.stringify({format:'SP6-AESGCM-1',salt:b646(salt),iv:b646(iv),data:b646(new Uint8Array(data))});
+  }
+  try{return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,bytes6(obj.data)))}
+  catch(e){throw Error('Sandi salah atau file rusak.')}
+}
+function password6(op,file){
+  const save=op==='download';
+  form6(save?'Unduh terenkripsi':'Periksa cadangan lokal',
+    (save?'<label>PIN saat ini<input required type="password" name="pinUlang"></label>':'<label>File .sp6<input type="file" required accept=".sp6" name="file"></label>')+
+    '<label>Sandi file (minimal 12 karakter)<input type="password" name="pass" required minlength="12" autocomplete="new-password"></label>'+
+    (save?'<label>Ulangi sandi<input type="password" name="again" required></label><p>Simpan sandi terpisah. Tanpa sandi file tidak bisa dibuka.</p>':''),save?'Unduh':'Bandingkan',async b=>{
+      if(!save)return compare6({raw:await crypt6(await b.file.text(),b.pass,false)});
+      if(b.pass!==b.again||b.pass===SESSION.pin)throw Error('Cocokkan sandi dan bedakan dari PIN.');
+      const {raw}=await api6('download',{id:file.id,pinUlang:b.pinUlang});
+      const data=await crypt6(raw,b.pass,true);
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));
+      a.download='Simpan-Pinjam-'+file.time+'.sp6';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    });
+}
+
   muatData();
 </script>
 </body>
