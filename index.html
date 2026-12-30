@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simpan Pinjam RT 42 Wirobrajan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <!-- LOADING OVERLAY -->
+  <div id="loadingOverlay" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center">
+    <div class="bg-white rounded-xl px-6 py-4 shadow-xl flex items-center gap-3">
+      <div class="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
+      <span id="loadingText" class="font-medium text-sm text-slate-700">Menyinkronkan ke Google Sheets...</span>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="bg-emerald-700 text-white shadow">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">Simpan Pinjam RT 42 Wirobrajan</h1>
+        <p class="text-xs text-emerald-100">Bunga 2%/bulan (1% Jasa Penabung + 1% Kas RT 42) • Terhubung Google Sheets</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="muatData()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-medium">
+          Muat Ulang
+        </button>
+        <button id="btnMode" onclick="bukaModalPin()" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold">
+          Mode Warga (Masuk Bendahara)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- PERINGATAN JIKA URL BELUM DIISI -->
+    <div id="bannerSetup" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-xl p-4 text-sm">
+      <strong>Pengaturan Diperlukan:</strong> Anda belum mengisi <code>API_URL</code> di file <code>index.html</code>. Tempel URL Web App dari Google Apps Script agar data tersambung ke Google Sheets.
+    </div>
+
+    <!-- RINGKASAN KARTU -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+        <div class="text-xs text-slate-500">Total Tabungan Warga</div>
+        <div id="sumTabungan" class="text-lg font-bold text-slate-900 mt-1">Rp 0</div>
+        <div id="sumJmlPenabung" class="text-xs text-slate-400 mt-0.5">0 penabung</div>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+        <div class="text-xs text-slate-500">Dana Sedang Dipinjam</div>
+        <div id="sumDipinjam" class="text-lg font-bold text-blue-700 mt-1">Rp 0</div>
+        <div id="sumPinjamanAktif" class="text-xs text-slate-400 mt-0.5">0 kontrak aktif</div>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+        <div class="text-xs text-slate-500">Total Jasa Penabung (1%)</div>
+        <div id="sumJasa" class="text-lg font-bold text-emerald-700 mt-1">Rp 0</div>
+        <div class="text-xs text-slate-400 mt-0.5">Akumulasi hak penabung</div>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+        <div class="text-xs text-slate-500">Kas RT 42 Wirobrajan (1%)</div>
+        <div id="sumKasRT" class="text-lg font-bold text-amber-600 mt-1">Rp 0</div>
+        <div class="text-xs text-slate-400 mt-0.5">Akumulasi kas RT</div>
+      </div>
+    </section>
+
+    <!-- NAVIGASI TAB -->
+    <nav class="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
+      <button onclick="gantiTab('pinjaman')" id="tab-pinjaman" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-700 text-white">Pinjaman & Cicilan</button>
+      <button onclick="gantiTab('penabung')" id="tab-penabung" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 hover:bg-slate-200">Daftar Penabung</button>
+      <button onclick="gantiTab('riwayat')" id="tab-riwayat" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 hover:bg-slate-200">Riwayat Transaksi</button>
+    </nav>
+
+    <!-- ================= TAB PINJAMAN ================= -->
+    <section id="panel-pinjaman" class="space-y-5">
+
+      <!-- FORM CAIRKAN PINJAMAN (KHUSUS BENDAHARA) -->
+      <div class="bendahara-only hidden bg-white rounded-xl p-5 shadow-sm border border-emerald-200">
+        <h2 class="font-bold text-base text-emerald-800 mb-3">Cairkan Pinjaman Baru</h2>
+        <form id="formPinjaman" onsubmit="submitPinjaman(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nama Peminjam (Si B)</label>
+            <input type="text" id="pPeminjam" required placeholder="Contoh: Pak Budi" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Sumber Dana Penabung (Si A)</label>
+            <select id="pPenabung" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Skema Bunga (2% / Bulan)</label>
+            <select id="pSkema" onchange="updatePratinjauPinjaman()" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+              <option value="MENURUN">Bunga Menurun (2% dari Sisa Pokok)</option>
+              <option value="FLAT">Bunga Flat (2% tetap dari Pokok Awal)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Pokok Pinjaman (Rp)</label>
+            <input type="number" id="pPokok" required min="10000" step="1000" value="1000000" oninput="sinkronDariPokokAtauTenor()" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Tenor (Bulan)</label>
+            <input type="number" id="pTenor" required min="1" max="120" step="1" value="5" oninput="sinkronDariPokokAtauTenor()" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Rencana Cicilan Pokok / Bulan (Rp)</label>
+            <input type="number" id="pCicilan" required min="1000" step="1" value="200000" oninput="sinkronDariCicilan()" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+
+          <!-- PRATINJAU ESTIMASI -->
+          <div id="pratinjauPinjaman" class="md:col-span-3 bg-slate-50 border rounded-lg p-3 text-xs text-slate-700"></div>
+
+          <div class="md:col-span-3 flex justify-end">
+            <button type="submit" class="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
+              Cairkan Pinjaman
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- DAFTAR PINJAMAN -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-bold text-base">Daftar Pinjaman Warga</h2>
+          <div class="flex flex-wrap gap-2">
+            <input type="text" id="cariPinjaman" oninput="renderPinjaman()" placeholder="Cari nama peminjam / penabung..." class="border rounded-lg px-3 py-1.5 text-sm w-60" />
+            <select id="filterStatusPinjaman" onchange="renderPinjaman()" class="border rounded-lg px-3 py-1.5 text-sm bg-white">
+              <option value="AKTIF">Aktif Saja</option>
+              <option value="SEMUA">Semua Status</option>
+              <option value="LUNAS">Lunas Saja</option>
+            </select>
+          </div>
+        </div>
+        <div id="listPinjaman" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB PENABUNG ================= -->
+    <section id="panel-penabung" class="hidden space-y-5">
+
+      <!-- FORM SETOR / TARIK TABUNGAN (KHUSUS BENDAHARA) -->
+      <div class="bendahara-only hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-emerald-200">
+          <h2 class="font-bold text-base text-emerald-800 mb-3">Setor Tabungan Warga</h2>
+          <form onsubmit="submitSetor(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Pilih Warga (atau Daftar Baru)</label>
+              <select id="sPenabungPilih" onchange="toggleInputPenabungBaru()" class="w-full border rounded-lg px-3 py-2 text-sm bg-white"></select>
+            </div>
+            <div id="boxPenabungBaru" class="grid grid-cols-2 gap-2">
+              <input type="text" id="sNamaBaru" placeholder="Nama lengkap warga" class="border rounded-lg px-3 py-2 text-sm" />
+              <input type="text" id="sHpBaru" placeholder="No. WA (opsional)" class="border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Nominal Setoran (Rp)</label>
+              <input type="number" id="sNominal" required min="10000" step="1000" value="1000000" class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <button type="submit" class="w-full py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
+              Simpan Setoran
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-rose-200">
+          <h2 class="font-bold text-base text-rose-800 mb-3">Tarik Tabungan Warga</h2>
+          <form onsubmit="submitTarik(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Pilih Penabung</label>
+              <select id="tPenabungPilih" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Nominal Penarikan (Rp)</label>
+              <input type="number" id="tNominal" required min="10000" step="1000" placeholder="Contoh: 500000" class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <p class="text-xs text-slate-500">Hanya dana bebas (tidak sedang dipinjam) yang bisa ditarik.</p>
+            <button type="submit" class="w-full py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">
+              Proses Penarikan
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- TABEL PENABUNG -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-bold text-base">Daftar Penabung (Hingga 100+ Warga)</h2>
+          <input type="text" id="cariPenabung" oninput="renderPenabung()" placeholder="Cari nama warga..." class="border rounded-lg px-3 py-1.5 text-sm w-60" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="px-3 py-2">Nama Warga</th>
+                <th class="px-3 py-2 text-right">Total Tabungan</th>
+                <th class="px-3 py-2 text-right">Sedang Dipinjam</th>
+                <th class="px-3 py-2 text-right">Saldo Tersedia</th>
+                <th class="px-3 py-2 text-right">Jasa 1% Diterima</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyPenabung" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB RIWAYAT ================= -->
+    <section id="panel-riwayat" class="hidden bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-bold text-base">Riwayat Lengkap Transaksi</h2>
+        <div class="flex flex-wrap gap-2">
+          <input type="text" id="cariRiwayat" oninput="renderRiwayat()" placeholder="Cari nama / ID kontrak..." class="border rounded-lg px-3 py-1.5 text-sm w-60" />
+          <select id="filterJenisRiwayat" onchange="renderRiwayat()" class="border rounded-lg px-3 py-1.5 text-sm bg-white">
+            <option value="SEMUA">Semua Jenis</option>
+            <option value="SETOR_TABUNGAN">Setor Tabungan</option>
+            <option value="TARIK_TABUNGAN">Tarik Tabungan</option>
+            <option value="CAIR_PINJAMAN">Pencairan Pinjaman</option>
+            <option value="TOPUP_PINJAMAN">Top-Up Pinjaman</option>
+            <option value="ANGSURAN">Angsuran</option>
+            <option value="PELUNASAN">Pelunasan</option>
+          </select>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+            <tr>
+              <th class="px-3 py-2">Tanggal</th>
+              <th class="px-3 py-2">Jenis</th>
+              <th class="px-3 py-2">ID Kontrak</th>
+              <th class="px-3 py-2">Warga</th>
+              <th class="px-3 py-2 text-right">Nominal</th>
+              <th class="px-3 py-2">Rincian</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyRiwayat" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL PIN BENDAHARA -->
+  <div id="modalPin" class="hidden fixed inset-0 bg-slate-900/50 z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <h3 class="font-bold text-base">Masuk Mode Bendahara</h3>
+      <p class="text-xs text-slate-500">PIN diverifikasi langsung oleh server Google Sheets. Default awal: <code>424242</code>.</p>
+      <input type="password" id="inputPin" placeholder="Masukkan PIN Bendahara" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      <input type="text" id="inputNamaPetugas" placeholder="Nama Bendahara (untuk log riwayat)" value="Bendahara RT 42" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      <div class="flex justify-end gap-2">
+        <button onclick="tutupModal('modalPin')" class="px-4 py-1.5 rounded-lg bg-slate-100 text-sm">Batal</button>
+        <button onclick="verifikasiPin()" class="px-4 py-1.5 rounded-lg bg-emerald-700 text-white text-sm font-semibold">Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL BAYAR ANGSURAN -->
+  <div id="modalBayar" class="hidden fixed inset-0 bg-slate-900/50 z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <h3 class="font-bold text-base">Catat Angsuran / Pelunasan</h3>
+      <input type="hidden" id="bIdPinjaman" />
+      <div id="bInfoKontrak" class="bg-slate-50 rounded-lg p-3 text-xs space-y-1"></div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Bayar Pokok Bulan Ini (Rp)</label>
+        <input type="number" id="bPokok" min="0" step="1" oninput="updateRingkasanBayar()" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <button type="button" onclick="isiLunasSekaligus()" class="mt-1 text-xs text-emerald-700 font-semibold hover:underline">Isi sisa pokok penuh (Pelunasan)</button>
+      </div>
+      <div id="bRingkasan" class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-xs space-y-1"></div>
+      <div class="flex justify-end gap-2">
+        <button onclick="tutupModal('modalBayar')" class="px-4 py-1.5 rounded-lg bg-slate-100 text-sm">Batal</button>
+        <button onclick="submitBayar()" class="px-4 py-1.5 rounded-lg bg-emerald-700 text-white text-sm font-semibold">Simpan Pembayaran</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TOP-UP PINJAMAN -->
+  <div id="modalTopUp" class="hidden fixed inset-0 bg-slate-900/50 z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <h3 class="font-bold text-base">Persetujuan Tambah Pinjaman (Top-Up)</h3>
+      <input type="hidden" id="uIdPinjaman" />
+      <div id="uInfoKontrak" class="bg-slate-50 rounded-lg p-3 text-xs space-y-1"></div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Nominal Tambahan Pinjaman (Rp)</label>
+        <input type="number" id="uNominal" min="10000" step="1000" value="500000" oninput="updatePratinjauTopUp()" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Rencana Tenor Baru (Bln)</label>
+          <input type="number" id="uTenor" min="1" max="120" oninput="sinkronTopUpDariTenor()" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Cicilan Pokok Baru / Bln</label>
+          <input type="number" id="uCicilan" min="1000" step="1" oninput="sinkronTopUpDariCicilan()" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        </div>
+      </div>
+      <div id="uPratinjau" class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs"></div>
+      <div class="flex justify-end gap-2">
+        <button onclick="tutupModal('modalTopUp')" class="px-4 py-1.5 rounded-lg bg-slate-100 text-sm">Batal</button>
+        <button onclick="submitTopUp()" class="px-4 py-1.5 rounded-lg bg-blue-700 text-white text-sm font-semibold">Setujui Top-Up</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // =========================================================================
+  // TEMPEL URL WEB APP GOOGLE APPS SCRIPT ANDA DI BARIS BAWAH INI
+  // =========================================================================
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwFt5Q1nDaLmm_bHNHxmeYi0puC4SKj5efNNlyKwUVixTX9ruf7jkJkb031YckePGaH0g/exec';
+
+  let STATE = { namaRT: 'RT 42 Wirobrajan', kasRT: 0, penabung: [], pinjaman: [], riwayat: [] };
+  let BENDAHARA_PIN = '';
+  let NAMA_PETUGAS = 'Bendahara RT 42';
+
+  const rp = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+
+  function setLoading(show, text = 'Menyinkronkan ke Google Sheets...') {
+    document.getElementById('loadingText').textContent = text;
+    document.getElementById('loadingOverlay').classList.toggle('hidden', !show);
+  }
+
+  function tutupModal(id) {
+    document.getElementById(id).classList.add('hidden');
+  }
+
+  function gantiTab(nama) {
+    ['pinjaman', 'penabung', 'riwayat'].forEach(t => {
+      document.getElementById('panel-' + t).classList.toggle('hidden', t !== nama);
+      const btn = document.getElementById('tab-' + t);
+      btn.className = t === nama
+        ? 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-700 text-white'
+        : 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 hover:bg-slate-200';
+    });
+  }
+
+  // ==================== KOMUNIKASI API GOOGLE SHEETS ====================
+  async function muatData() {
+    if (!API_URL || API_URL.includes('TEMPEL_URL')) {
+      document.getElementById('bannerSetup').classList.remove('hidden');
+      return;
+    }
+    setLoading(true, 'Mengambil data terbaru dari Google Sheets...');
+    try {
+      const res = await fetch(API_URL + '?t=' + Date.now());
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Gagal memuat data.');
+      STATE = json.data;
+      renderSemua();
+    } catch (err) {
+      alert('Gagal terhubung ke Google Sheets: ' + err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function kirimAksi(payload, pesanLoading = 'Menyimpan ke Google Sheets...') {
+    if (!API_URL || API_URL.includes('TEMPEL_URL')) {
+      alert('URL Web App Apps Script belum dipasang di index.html.');
+      return null;
+    }
+    setLoading(true, pesanLoading);
+    try {
+      // Menggunakan text/plain agar terhindar dari blokir CORS preflight browser
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, pin: BENDAHARA_PIN, petugas: NAMA_PETUGAS })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Transaksi ditolak server.');
+      if (json.data) {
+        STATE = json.data;
+        renderSemua();
+      }
+      return json;
+    } catch (err) {
+      alert('Error: ' + err.message);
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // ==================== MODE BENDAHARA (PIN SERVER-SIDE) ====================
+  function bukaModalPin() {
+    if (BENDAHARA_PIN) {
+      if (confirm('Keluar dari Mode Bendahara dan kembali ke Mode Warga (hanya baca)?')) {
+        BENDAHARA_PIN = '';
+        terapkanModeAkses();
+      }
+      return;
+    }
+    document.getElementById('inputPin').value = '';
+    document.getElementById('modalPin').classList.remove('hidden');
+  }
+
+  async function verifikasiPin() {
+    const pin = document.getElementById('inputPin').value.trim();
+    const petugas = document.getElementById('inputNamaPetugas').value.trim() || 'Bendahara RT 42';
+    if (!pin) return alert('Masukkan PIN terlebih dahulu.');
+
+    BENDAHARA_PIN = pin;
+    NAMA_PETUGAS = petugas;
+    const res = await kirimAksi({ action: 'verifikasiPin' }, 'Memverifikasi PIN Bendahara...');
+    if (res && res.valid) {
+      tutupModal('modalPin');
+      terapkanModeAkses();
+    } else {
+      BENDAHARA_PIN = '';
+    }
+  }
+
+  function terapkanModeAkses() {
+    const isAdmin = Boolean(BENDAHARA_PIN);
+    document.querySelectorAll('.bendahara-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
+    const btn = document.getElementById('btnMode');
+    if (isAdmin) {
+      btn.textContent = 'Mode Bendahara Aktif (Keluar)';
+      btn.className = 'px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold';
+    } else {
+      btn.textContent = 'Mode Warga (Masuk Bendahara)';
+      btn.className = 'px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold';
+    }
+    renderPinjaman();
+  }
+
+  // ==================== KALKULATOR & ESTIMASI PELUNASAN ====================
+  function hitungEstimasi(sisaPokok, basisBunga, skema, cicilanPokok) {
+    let sisa = Number(sisaPokok) || 0;
+    const basis = Number(basisBunga) || sisa;
+    const cicilan = Number(cicilanPokok) || 0;
+    if (sisa <= 0 || cicilan <= 0) return { bulan: 0, totalBunga: 0, totalJasa: 0, totalKas: 0, totalBayar: 0, bungaBulanIni: 0 };
+
+    let bulan = 0, totalBunga = 0, totalJasa = 0, totalKas = 0, bungaBulanIni = 0;
+    while (sisa > 0 && bulan < 120) {
+      bulan++;
+      const dasar = skema === 'FLAT' ? basis : sisa;
+      const bunga = Math.round(dasar * 0.02);
+      const jasa = Math.round(bunga / 2);
+      const kas = bunga - jasa;
+      if (bulan === 1) bungaBulanIni = bunga;
+
+      const bayarPokok = Math.min(cicilan, sisa);
+      sisa -= bayarPokok;
+      totalBunga += bunga;
+      totalJasa += jasa;
+      totalKas += kas;
+    }
+    return { bulan, totalBunga, totalJasa, totalKas, totalBayar: sisaPokok + totalBunga, bungaBulanIni };
+  }
+
+  // Sinkronisasi 2 arah form Pinjaman Baru
+  function sinkronDariPokokAtauTenor() {
+    const pokok = Number(document.getElementById('pPokok').value) || 0;
+    const tenor = Math.max(1, Number(document.getElementById('pTenor').value) || 1);
+    document.getElementById('pCicilan').value = Math.ceil(pokok / tenor);
+    updatePratinjauPinjaman();
+  }
+
+  function sinkronDariCicilan() {
+    const pokok = Number(document.getElementById('pPokok').value) || 0;
+    const cicilan = Number(document.getElementById('pCicilan').value) || 0;
+    if (pokok > 0 && cicilan > 0) {
+      document.getElementById('pTenor').value = Math.ceil(pokok / cicilan);
+    }
+    updatePratinjauPinjaman();
+  }
+
+  function updatePratinjauPinjaman() {
+    const pokok = Number(document.getElementById('pPokok').value) || 0;
+    const cicilan = Number(document.getElementById('pCicilan').value) || 0;
+    const skema = document.getElementById('pSkema').value;
+    const est = hitungEstimasi(pokok, pokok, skema, cicilan);
+    document.getElementById('pratinjauPinjaman').innerHTML = `
+      <div class="font-semibold text-slate-800 mb-1">Estimasi Kewajiban (${skema === 'FLAT' ? 'Bunga Flat' : 'Bunga Menurun'} 2%/bln):</div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+        <div>Lama Pelunasan: <strong>${est.bulan} bulan</strong></div>
+        <div>Kewajiban Bln ke-1: <strong>${rp(Math.min(cicilan, pokok) + est.bungaBulanIni)}</strong></div>
+        <div>Total Bunga (1% A / 1% RT): <strong>${rp(est.totalBunga)}</strong> (${rp(est.totalJasa)} / ${rp(est.totalKas)})</div>
+        <div>Total Dibayar s/d Lunas: <strong>${rp(est.totalBayar)}</strong></div>
+      </div>
+    `;
+  }
+
+  // ==================== RENDER UI ====================
+  function renderSemua() {
+    const totTab = STATE.penabung.reduce((a, b) => a + b.totalTabungan, 0);
+    const totDipinjam = STATE.pinjaman.filter(p => p.status === 'AKTIF').reduce((a, b) => a + b.sisaPokok, 0);
+    const totJasa = STATE.penabung.reduce((a, b) => a + b.totalJasa, 0);
+    const jmlAktif = STATE.pinjaman.filter(p => p.status === 'AKTIF').length;
+
+    document.getElementById('sumTabungan').textContent = rp(totTab);
+    document.getElementById('sumJmlPenabung').textContent = STATE.penabung.length + ' penabung terdaftar';
+    document.getElementById('sumDipinjam').textContent = rp(totDipinjam);
+    document.getElementById('sumPinjamanAktif').textContent = jmlAktif + ' kontrak aktif';
+    document.getElementById('sumJasa').textContent = rp(totJasa);
+    document.getElementById('sumKasRT').textContent = rp(STATE.kasRT);
+
+    isiDropdownPenabung();
+    renderPenabung();
+    renderPinjaman();
+    renderRiwayat();
+    updatePratinjauPinjaman();
+  }
+
+  function isiDropdownPenabung() {
+    const selPinjam = document.getElementById('pPenabung');
+    const selSetor = document.getElementById('sPenabungPilih');
+    const selTarik = document.getElementById('tPenabungPilih');
+
+    selPinjam.innerHTML = STATE.penabung.length
+      ? STATE.penabung.map(p => `<option value="${p.id}">${p.nama} (Tersedia: ${rp(p.saldoTersedia)})</option>`).join('')
+      : '<option value="">Belum ada penabung</option>';
+
+    selSetor.innerHTML = '<option value="">+ Daftar Penabung Baru</option>' +
+      STATE.penabung.map(p => `<option value="${p.id}">${p.nama} (Saldo: ${rp(p.totalTabungan)})</option>`).join('');
+
+    selTarik.innerHTML = STATE.penabung.length
+      ? STATE.penabung.map(p => `<option value="${p.id}">${p.nama} (Dana Bebas: ${rp(p.saldoTersedia)})</option>`).join('')
+      : '<option value="">Belum ada penabung</option>';
+
+    toggleInputPenabungBaru();
+  }
+
+  function toggleInputPenabungBaru() {
+    const val = document.getElementById('sPenabungPilih').value;
+    document.getElementById('boxPenabungBaru').classList.toggle('hidden', Boolean(val));
+  }
+
+  function renderPenabung() {
+    const q = (document.getElementById('cariPenabung').value || '').toLowerCase();
+    const list = STATE.penabung.filter(p => p.nama.toLowerCase().includes(q));
+    const tbody = document.getElementById('tbodyPenabung');
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-slate-400">Belum ada data penabung.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(p => `
+      <tr class="hover:bg-slate-50">
+        <td class="px-3 py-2.5 font-medium">${p.nama}<div class="text-xs text-slate-400">${p.noHp || '-'}</div></td>
+        <td class="px-3 py-2.5 text-right font-semibold">${rp(p.totalTabungan)}</td>
+        <td class="px-3 py-2.5 text-right text-blue-700">${rp(p.sedangDipinjam)}</td>
+        <td class="px-3 py-2.5 text-right text-emerald-700 font-semibold">${rp(p.saldoTersedia)}</td>
+        <td class="px-3 py-2.5 text-right text-amber-700 font-semibold">${rp(p.totalJasa)}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderPinjaman() {
+    const q = (document.getElementById('cariPinjaman').value || '').toLowerCase();
+    const st = document.getElementById('filterStatusPinjaman').value;
+    const isAdmin = Boolean(BENDAHARA_PIN);
+
+    const list = STATE.pinjaman.filter(p => {
+      const cocokNama = p.peminjam.toLowerCase().includes(q) || p.namaPenabung.toLowerCase().includes(q) || p.id.toLowerCase().includes(q);
+      const cocokStatus = st === 'SEMUA' || p.status === st;
+      return cocokNama && cocokStatus;
+    });
+
+    const container = document.getElementById('listPinjaman');
+    if (!list.length) {
+      container.innerHTML = '<div class="text-center py-8 text-sm text-slate-400">Tidak ada data pinjaman yang sesuai.</div>';
+      return;
+    }
+
+    container.innerHTML = list.map(p => {
+      const est = hitungEstimasi(p.sisaPokok, p.basisBunga, p.skemaBunga, p.cicilanBulanan);
+      const dasarBunga = p.skemaBunga === 'FLAT' ? p.basisBunga : p.sisaPokok;
+      const bungaSkrg = p.status === 'AKTIF' ? Math.round(dasarBunga * 0.02) : 0;
+      const jasaSkrg = Math.round(bungaSkrg / 2);
+      const kasSkrg = bungaSkrg - jasaSkrg;
+      const pokokBlnIni = Math.min(p.cicilanBulanan, p.sisaPokok);
+
+      return `
+        <div class="border rounded-xl p-4 ${p.status === 'LUNAS' ? 'bg-slate-50 border-slate-200' : 'bg-white border-slate-200'}">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-900">${p.peminjam}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full font-semibold ${p.status === 'AKTIF' ? 'bg-blue-100 text-blue-800' : 'bg-emerald-100 text-emerald-800'}">${p.status}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${p.skemaBunga}</span>
+              </div>
+              <div class="text-xs text-slate-500 mt-0.5">ID: ${p.id} • Sumber Dana: <strong>${p.namaPenabung}</strong> • Cair: ${p.tanggalCair}</div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="salinWA('${p.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium">Salin Info WA</button>
+              ${isAdmin && p.status === 'AKTIF' ? `
+                <button onclick="bukaModalTopUp('${p.id}')" class="px-2.5 py-1 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-800 text-xs font-semibold">+ Top-Up</button>
+                <button onclick="bukaModalBayar('${p.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">Bayar Angsuran</button>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3 pt-3 border-t border-slate-100 text-xs">
+            <div>
+              <div class="text-slate-400">Sisa Pokok</div>
+              <div class="font-bold text-sm text-slate-900">${rp(p.sisaPokok)}</div>
+              <div class="text-slate-400">Basis Bunga: ${rp(p.basisBunga)}</div>
+            </div>
+            <div>
+              <div class="text-slate-400">Kewajiban Bulan Ini</div>
+              <div class="font-bold text-sm text-emerald-700">${p.status === 'AKTIF' ? rp(pokokBlnIni + bungaSkrg) : 'Lunas'}</div>
+              <div class="text-slate-500">${p.status === 'AKTIF' ? `Pokok ${rp(pokokBlnIni)} + Bunga ${rp(bungaSkrg)}` : '-'}</div>
+            </div>
+            <div>
+              <div class="text-slate-400">Rincian Bunga Bln Ini (2%)</div>
+              <div class="text-slate-700">Jasa ${p.namaPenabung} (1%): <strong>${rp(jasaSkrg)}</strong></div>
+              <div class="text-slate-700">Kas RT 42 (1%): <strong>${rp(kasSkrg)}</strong></div>
+            </div>
+            <div>
+              <div class="text-slate-400">Estimasi Sisa Pelunasan</div>
+              <div class="font-bold text-slate-800">${p.status === 'AKTIF' ? est.bulan + ' bulan lagi' : 'Selesai'}</div>
+              <div class="text-slate-500">${p.status === 'AKTIF' ? 'Sisa total: ' + rp(est.totalBayar) : 'Total bunga masuk: ' + rp(p.totalBungaBayar)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderRiwayat() {
+    const q = (document.getElementById('cariRiwayat').value || '').toLowerCase();
+    const jenis = document.getElementById('filterJenisRiwayat').value;
+    const list = STATE.riwayat.filter(r => {
+      const cocokTeks = r.pihak.toLowerCase().includes(q) || r.idPinjaman.toLowerCase().includes(q) || r.rincian.toLowerCase().includes(q);
+      const cocokJenis = jenis === 'SEMUA' || r.jenis === jenis;
+      return cocokTeks && cocokJenis;
+    });
+
+    const tbody = document.getElementById('tbodyRiwayat');
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-6 text-slate-400">Belum ada riwayat transaksi.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(r => `
+      <tr class="hover:bg-slate-50 text-xs">
+        <td class="px-3 py-2 whitespace-nowrap text-slate-500">${r.tanggal}</td>
+        <td class="px-3 py-2 font-semibold">${r.jenis.replace('_', ' ')}</td>
+        <td class="px-3 py-2 font-mono text-slate-500">${r.idPinjaman}</td>
+        <td class="px-3 py-2 font-medium">${r.pihak}</td>
+        <td class="px-3 py-2 text-right font-bold whitespace-nowrap">${rp(r.nominal)}</td>
+        <td class="px-3 py-2 text-slate-600">${r.rincian}</td>
+      </tr>
+    `).join('');
+  }
+
+  // ==================== AKSI SUBMIT FORM ====================
+  async function submitSetor(e) {
+    e.preventDefault();
+    const idPenabung = document.getElementById('sPenabungPilih').value;
+    const nama = document.getElementById('sNamaBaru').value.trim();
+    const noHp = document.getElementById('sHpBaru').value.trim();
+    const nominal = Number(document.getElementById('sNominal').value);
+
+    const res = await kirimAksi({ action: 'setorTabungan', idPenabung, nama, noHp, nominal });
+    if (res) {
+      alert(res.message);
+      document.getElementById('sNamaBaru').value = '';
+      document.getElementById('sHpBaru').value = '';
+    }
+  }
+
+  async function submitTarik(e) {
+    e.preventDefault();
+    const idPenabung = document.getElementById('tPenabungPilih').value;
+    const nominal = Number(document.getElementById('tNominal').value);
+    if (!confirm('Proses penarikan tabungan sebesar ' + rp(nominal) + '?')) return;
+
+    const res = await kirimAksi({ action: 'tarikTabungan', idPenabung, nominal });
+    if (res) {
+      alert(res.message);
+      document.getElementById('tNominal').value = '';
+    }
+  }
+
+  async function submitPinjaman(e) {
+    e.preventDefault();
+    const payload = {
+      action: 'cairkanPinjaman',
+      peminjam: document.getElementById('pPeminjam').value.trim(),
+      idPenabung: document.getElementById('pPenabung').value,
+      skemaBunga: document.getElementById('pSkema').value,
+      pokok: Number(document.getElementById('pPokok').value),
+      tenorBulan: Number(document.getElementById('pTenor').value),
+      cicilanBulanan: Number(document.getElementById('pCicilan').value)
+    };
+    const res = await kirimAksi(payload);
+    if (res) {
+      alert(res.message);
+      document.getElementById('pPeminjam').value = '';
+    }
+  }
+
+  // ==================== MODAL BAYAR ANGSURAN ====================
+  function bukaModalBayar(id) {
+    const p = STATE.pinjaman.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('bIdPinjaman').value = p.id;
+    document.getElementById('bInfoKontrak').innerHTML = `
+      <div><strong>${p.peminjam}</strong> (${p.id}) • Skema <strong>${p.skemaBunga}</strong></div>
+      <div>Sumber Dana: ${p.namaPenabung} • Sisa Pokok: <strong>${rp(p.sisaPokok)}</strong></div>
+    `;
+    document.getElementById('bPokok').value = Math.min(p.cicilanBulanan, p.sisaPokok);
+    updateRingkasanBayar();
+    document.getElementById('modalBayar').classList.remove('hidden');
+  }
+
+  function isiLunasSekaligus() {
+    const id = document.getElementById('bIdPinjaman').value;
+    const p = STATE.pinjaman.find(x => x.id === id);
+    if (p) {
+      document.getElementById('bPokok').value = p.sisaPokok;
+      updateRingkasanBayar();
+    }
+  }
+
+  function updateRingkasanBayar() {
+    const id = document.getElementById('bIdPinjaman').value;
+    const p = STATE.pinjaman.find(x => x.id === id);
+    if (!p) return;
+
+    const pokok = Math.min(Number(document.getElementById('bPokok').value) || 0, p.sisaPokok);
+    const dasar = p.skemaBunga === 'FLAT' ? p.basisBunga : p.sisaPokok;
+    const bunga = Math.round(dasar * 0.02);
+    const jasa = Math.round(bunga / 2);
+    const kas = bunga - jasa;
+
+    document.getElementById('bRingkasan').innerHTML = `
+      <div>Bayar Pokok: <strong>${rp(pokok)}</strong></div>
+      <div>Jasa ${p.namaPenabung} (1%): <strong>${rp(jasa)}</strong></div>
+      <div>Kas RT 42 Wirobrajan (1%): <strong>${rp(kas)}</strong></div>
+      <div class="pt-1 border-t border-emerald-200 text-sm">Total Wajib Dibayar: <strong class="text-emerald-800">${rp(pokok + bunga)}</strong></div>
+      <div class="text-slate-600">Sisa pokok setelah bayar: ${rp(p.sisaPokok - pokok)}</div>
+    `;
+  }
+
+  async function submitBayar() {
+    const idPinjaman = document.getElementById('bIdPinjaman').value;
+    const bayarPokok = Number(document.getElementById('bPokok').value) || 0;
+    const res = await kirimAksi({ action: 'bayarAngsuran', idPinjaman, bayarPokok });
+    if (res) {
+      tutupModal('modalBayar');
+      alert(res.message);
+    }
+  }
+
+  // ==================== MODAL TOP-UP ====================
+  function bukaModalTopUp(id) {
+    const p = STATE.pinjaman.find(x => x.id === id);
+    if (!p) return;
+    const penabung = STATE.penabung.find(x => x.id === p.idPenabung);
+    const tersedia = penabung ? penabung.saldoTersedia : 0;
+
+    document.getElementById('uIdPinjaman').value = p.id;
+    document.getElementById('uInfoKontrak').innerHTML = `
+      <div><strong>${p.peminjam}</strong> (${p.skemaBunga}) • Sisa Pokok: <strong>${rp(p.sisaPokok)}</strong></div>
+      <div>Sumber Dana: ${p.namaPenabung} • Saldo Tersedia: <strong class="text-emerald-700">${rp(tersedia)}</strong></div>
+    `;
+    document.getElementById('uNominal').value = Math.min(500000, tersedia || 500000);
+    document.getElementById('uCicilan').value = p.cicilanBulanan;
+    const totalBaru = p.sisaPokok + (Number(document.getElementById('uNominal').value) || 0);
+    document.getElementById('uTenor').value = Math.ceil(totalBaru / (p.cicilanBulanan || 1));
+    updatePratinjauTopUp();
+    document.getElementById('modalTopUp').classList.remove('hidden');
+  }
+
+  function sinkronTopUpDariTenor() {
+    const p = STATE.pinjaman.find(x => x.id === document.getElementById('uIdPinjaman').value);
+    if (!p) return;
+    const tambah = Number(document.getElementById('uNominal').value) || 0;
+    const tenor = Math.max(1, Number(document.getElementById('uTenor').value) || 1);
+    document.getElementById('uCicilan').value = Math.ceil((p.sisaPokok + tambah) / tenor);
+    updatePratinjauTopUp();
+  }
+
+  function sinkronTopUpDariCicilan() {
+    const p = STATE.pinjaman.find(x => x.id === document.getElementById('uIdPinjaman').value);
+    if (!p) return;
+    const tambah = Number(document.getElementById('uNominal').value) || 0;
+    const cicilan = Number(document.getElementById('uCicilan').value) || 0;
+    if (cicilan > 0) document.getElementById('uTenor').value = Math.ceil((p.sisaPokok + tambah) / cicilan);
+    updatePratinjauTopUp();
+  }
+
+  function updatePratinjauTopUp() {
+    const p = STATE.pinjaman.find(x => x.id === document.getElementById('uIdPinjaman').value);
+    if (!p) return;
+    const tambah = Number(document.getElementById('uNominal').value) || 0;
+    const cicilan = Number(document.getElementById('uCicilan').value) || 0;
+    const sisaBaru = p.sisaPokok + tambah;
+    const basisBaru = p.basisBunga + tambah;
+    const est = hitungEstimasi(sisaBaru, basisBaru, p.skemaBunga, cicilan);
+    document.getElementById('uPratinjau').innerHTML = `
+      <div>Sisa Pokok Baru: <strong>${rp(sisaBaru)}</strong> (Basis Bunga: ${rp(basisBaru)})</div>
+      <div>Estimasi Pelunasan Baru: <strong>${est.bulan} bulan</strong> • Total Bunga Tersisa: <strong>${rp(est.totalBunga)}</strong></div>
+    `;
+  }
+
+  async function submitTopUp() {
+    const payload = {
+      action: 'topUpPinjaman',
+      idPinjaman: document.getElementById('uIdPinjaman').value,
+      nominalTambah: Number(document.getElementById('uNominal').value),
+      tenorBulan: Number(document.getElementById('uTenor').value),
+      cicilanBulanan: Number(document.getElementById('uCicilan').value)
+    };
+    const res = await kirimAksi(payload);
+    if (res) {
+      tutupModal('modalTopUp');
+      alert(res.message);
+    }
+  }
+
+  // ==================== SALIN LAPORAN WHATSAPP ====================
+  function salinWA(id) {
+    const p = STATE.pinjaman.find(x => x.id === id);
+    if (!p) return;
+    const dasar = p.skemaBunga === 'FLAT' ? p.basisBunga : p.sisaPokok;
+    const bunga = p.status === 'AKTIF' ? Math.round(dasar * 0.02) : 0;
+    const jasa = Math.round(bunga / 2);
+    const kas = bunga - jasa;
+    const pokokBlnIni = Math.min(p.cicilanBulanan, p.sisaPokok);
+
+    const teks = `*Info Simpan Pinjam RT 42 Wirobrajan*\n` +
+      `ID Kontrak: ${p.id}\n` +
+      `Peminjam: ${p.peminjam}\n` +
+      `Sumber Dana: ${p.namaPenabung}\n` +
+      `Skema Bunga: ${p.skemaBunga} (2%/bln)\n` +
+      `Sisa Pokok: ${rp(p.sisaPokok)}\n` +
+      (p.status === 'AKTIF'
+        ? `*Kewajiban Bulan Ini:*\n- Pokok: ${rp(pokokBlnIni)}\n- Jasa ${p.namaPenabung} (1%): ${rp(jasa)}\n- Kas RT 42 (1%): ${rp(kas)}\n*Total Bayar: ${rp(pokokBlnIni + bunga)}*`
+        : `Status: *LUNAS*`);
+
+    navigator.clipboard.writeText(teks).then(() => alert('Rincian berhasil disalin, siap ditempel ke WhatsApp.'));
+  }
+
+  // Mulai aplikasi
+  muatData();
+</script>
+</body>
+</html>
