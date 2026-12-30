@@ -35,7 +35,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
 #portal .publicGrid article{margin:0}
 .publicGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
 .publicGrid b{font-size:20px;color:#047857}
-#panel-backup article{background:white;padding:20px;border-radius:14px;border:1px solid #cbd5e1;overflow-wrap:anywhere;font-size:14px}#panel-backup h2{font-size:18px;font-weight:bold;color:#065f46}#panel-backup p{margin:10px 0}</style></head>
+#panel-backup article{background:white;padding:20px;border-radius:14px;border:1px solid #cbd5e1;overflow-wrap:anywhere;font-size:14px}#panel-backup h2{font-size:18px;font-weight:bold;color:#065f46}#panel-backup p{margin:10px 0}#bulk61{margin:auto;padding:22px;border-radius:16px;width:min(740px,95vw);max-height:92vh;font-size:14px}#bulk61::backdrop{background:#0f172a99}#bulk61 p{margin:10px 0;color:#475569}#bulk61 table{width:100%;text-align:left;font-size:13px}#bulk61 th,#bulk61 td{padding:8px;border-bottom:1px solid #e2e8f0}#bulk61 th{background:#ecfdf5;position:sticky;top:0}#bulk61 button:disabled{opacity:.45;cursor:not-allowed}#bulk61 input{max-width:100%;margin:8px 0}</style></head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
   <!-- LOADING OVERLAY -->
@@ -109,7 +109,8 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div><h2 class="font-bold text-lg">Nasabah <span id="jumlah" class="text-emerald-700"></span></h2>
           <p class="text-sm text-slate-500">Satu akun untuk tabungan dan seluruh kontrak pinjaman.</p></div>
-          <button class="ubah" id="newMember" onclick="el('register').showModal()">+ Daftar nasabah</button>
+          <div class="flex flex-wrap items-center gap-2"><button class="hidden border border-emerald-700 text-emerald-800 rounded-lg px-3 py-2 text-sm font-semibold" id="import61" onclick="openImport61()">Impor nasabah</button>
+          <button class="ubah" id="newMember"  onclick="el('register').showModal()">+ Daftar nasabah</button></div>
         </div>
         <label class="block mt-3 text-sm"><input id="archives" type="checkbox" onchange="directory()"> Tampilkan arsip saja</label><input id="findMember" type="search" oninput="directory()" placeholder="Cari nama atau username" class="border rounded-lg p-3 w-full mt-4 text-sm">
         <div id="members"></div>
@@ -421,7 +422,15 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
       </div>
     </section>
 
-  </main><dialog id="work"></dialog>
+  </main>
+<dialog id="bulk61" aria-labelledby="bulkTitle"><h2 class="text-lg font-bold text-emerald-800" id="bulkTitle">Impor nasabah dari Excel</h2>
+<p>Isi satu warga per baris mulai baris 2. Maksimal 200 akun per impor. Nomor WA boleh kosong.</p>
+<a id="template61" class="inline-block font-semibold text-emerald-700 underline" download="Template-Nasabah-RT42.xlsx" href="data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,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">Unduh template Excel (.xlsx)</a>
+<p>Gunakan username unik 3–30 karakter (huruf, angka, titik, garis bawah atau tanda hubung). Isi PIN awal berbeda untuk tiap warga, 8–128 karakter. Pertahankan format teks dan jangan gunakan rumus.</p>
+<label class="block bg-slate-50 border rounded-lg p-3">Pilih file yang sudah diisi<br><input id="file61" type="file" accept=".xlsx"></label>
+<div id="result61" aria-live="polite"></div>
+<p>File berisi PIN awal. Simpan secara pribadi dan minta setiap nasabah mengganti PIN setelah masuk.</p>
+<div class="flex justify-end items-center gap-4"><button onclick="el('bulk61').close()">Batal</button><button class="ubah" id="save61" disabled>Impor nasabah</button></div></dialog><dialog id="work"></dialog>
 <dialog id="register"><form onsubmit="registerMember(event)" class="text-sm">
 <h2 class="text-lg font-bold mb-3">Daftar nasabah</h2>
 <label>Nama lengkap<input name="namaLengkap" maxlength="120" required></label>
@@ -1401,7 +1410,7 @@ function portalView(){
     el('portal').innerHTML=`<div class="publicGrid">${(STATE.ringkas||[]).map((v,i)=>`<article><p>${['Total tabungan warga','Dana sedang dipinjam','Total jasa penabung','Kas RT'][i]}</p><b>${esc(v)}</b></article>`).join('')}</div><article><h2>Informasi umum</h2><p>Angka ditampilkan sebagai rentang perkiraan. Jt berarti juta rupiah.</p><h2>Aturan pinjaman</h2>
       <p>Bunga akad baru <b>${s.bungaPersen}% per bulan</b>. Jasa dibagi ${s.porsiPenabungPersen}% untuk penabung dan ${s.porsiKasPersen}% untuk kas RT.</p>
       <p>Masuk dengan akun pribadi untuk melihat tabungan, pinjaman, dan riwayat Anda. Hubungi bendahara jika belum memiliki akun.</p>
-      <button onclick="bukaModalLogin()">Masuk ke akun saya</button></article>`;
+      </article>`;
     return;
   }
   el('portal').innerHTML=`<article><h2>Tabungan saya</h2>${STATE.penabung.map(p=>`
@@ -1441,8 +1450,108 @@ async function registerMember(e){
   const card=el('members').querySelector('details');if(card)card.open=true;
 }
 let unresolved=[];
+
+
+// Template XLSX satu lembar. Baca hanya teks dan nilai dari A–D di perangkat bendahara.
+async function readMembers61(file){
+  if(!file||file.size>2000000||!file.name.toLowerCase().endsWith('.xlsx'))throw Error('Pilih file .xlsx maksimal 2 MB.');
+  const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer);
+  const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true),decoder=new TextDecoder();
+  let end=bytes.length-22;
+  while(end>=0&&u32(end)!==0x06054b50)end--;
+  if(end<0||u16(end+10)>500)throw Error('Gunakan template Excel tanpa proteksi.');
+  const files=new Map();
+  let ptr=u32(end+16);
+  for(let i=0;i<u16(end+10);i++){
+    if(u32(ptr)!==0x02014b50)throw Error('Berkas Excel rusak.');
+    const len=u16(ptr+28),name=decoder.decode(bytes.slice(ptr+46,ptr+46+len));
+    files.set(name,ptr);
+    ptr+=46+len+u16(ptr+30)+u16(ptr+32);
+  }
+  if([...files.keys()].filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).length!==1)throw Error('Gunakan satu lembar sesuai template.');
+  async function xml(path){
+    const p=files.get(path);
+    if(p===undefined)throw Error('Struktur Excel tidak sesuai template.');
+    const local=u32(p+42),start=local+30+u16(local+26)+u16(local+28),method=u16(p+10);
+    let stream=new Blob([bytes.slice(start,start+u32(p+20))]).stream();
+    if(method===8)stream=stream.pipeThrough(new DecompressionStream('deflate-raw'));
+    else if(method!==0)throw Error('Kompresi Excel tidak didukung.');
+    let n=0,parts=[],reader=stream.getReader();
+    while(true){
+      const {done,value}=await reader.read();if(done)break;
+      n+=value.length;if(n>4000000){await reader.cancel();throw Error('Lembar terlalu besar.')}
+      parts.push(value);
+    }
+    const raw=await new Blob(parts).text();
+    if(n!==u32(p+24)||/<!DOCTYPE/i.test(raw))throw Error('Struktur file tidak valid.');
+    const doc=new DOMParser().parseFromString(raw,'application/xml');
+    if(doc.querySelector('parsererror'))throw Error('Excel tidak dapat dibaca.');
+    return doc;
+  }
+  const strings=files.has('xl/sharedStrings.xml')?[...(await xml('xl/sharedStrings.xml')).querySelectorAll('si')].map(s=>s.textContent):[];
+  const sheet=await xml('xl/worksheets/sheet1.xml'),rows=new Map();
+  for(const cell of sheet.querySelectorAll('sheetData row c')){
+    const ref=cell.getAttribute('r'),type=cell.getAttribute('t');
+    if(cell.querySelector('f')||type==='e')throw Error('Sel '+ref+' harus berisi teks, tanpa rumus atau error.');
+    const raw=cell.querySelector('v')?.textContent??'';
+    const val=type==='s'?strings[Number(raw)]:type==='inlineStr'?cell.querySelector('is')?.textContent:raw;
+    if(val==null)throw Error('Periksa sel '+ref);
+    if(!val.trim())continue;
+    const m=/^([ABCD])([1-9]\d*)$/.exec(ref);
+    if(!m)throw Error('Isi hanya kolom A sampai D. Periksa '+ref);
+    if(!['inlineStr','s','str'].includes(type))throw Error('Jadikan sel '+ref+' berformat Teks lalu ketik ulang agar angka nol di depan terjaga.');
+    const line=Number(m[2]),row=rows.get(line)||['','','',''];
+    row['ABCD'.indexOf(m[1])]=val.trim();rows.set(line,row);
+  }
+  if(rows.get(1)?.join('|').toLowerCase()!=='nama lengkap|nomor wa|username|pin awal')throw Error('Judul kolom harus sama dengan template.');
+  rows.delete(1);
+  if(!rows.size||rows.size>200)throw Error('Isi 1 sampai 200 nasabah mulai baris kedua.');
+  return [...rows].map(([line,[namaLengkap,noHp,username,pin]])=>({line,namaLengkap,noHp,username:username.toLowerCase(),pin}));
+}
+function openImport61(){
+  if(SESSION?.peran!=='UTAMA')return;
+  const box=el('bulk61'),input=el('file61'),result=el('result61'),save=el('save61');
+  let rows=[],rev=0;
+  function clear(){rev++;rows=[];result.replaceChildren();save.disabled=true;save.textContent='Impor nasabah'}
+  clear();input.value='';
+  box.onclose=()=>{clear();input.value='';input.onchange=null;save.onclick=null};
+  input.onchange=async()=>{
+    clear();const version=rev;
+    if(!input.files.length)return;
+    try{
+      const parsed=await readMembers61(input.files[0]);if(version!==rev)return;
+      rows=parsed;
+      const keys=new Set(STATE.akunList.map(a=>a.username.toLowerCase()));
+      const names=new Set(STATE.nasabah.map(a=>a.namaLengkap.trim().toLowerCase()));
+      let errors=0,warns=0;
+      const html=rows.map(r=>{
+        const problems=[];
+        if(!r.namaLengkap||r.namaLengkap.length>120||/^[=+@-]|[\r\n\t]/.test(r.namaLengkap))problems.push('Periksa nama');
+        if(r.noHp&&!/^\+?[0-9 ()-]{6,23}$/.test(r.noHp))problems.push('WA tidak valid');
+        if(!/^[a-z0-9_.-]{3,30}$/.test(r.username))problems.push('Username tidak valid');
+        else if(keys.has(r.username))problems.push('Username sudah dipakai');
+        if(r.pin.length<8||r.pin.length>128||/[\r\n\t]/.test(r.pin))problems.push('Periksa PIN');
+        const same=names.has(r.namaLengkap.toLowerCase());
+        if(problems.length)errors++;else if(same)warns++;
+        keys.add(r.username);names.add(r.namaLengkap.toLowerCase());
+        return `<tr><td>${r.line}</td><td>${esc(r.namaLengkap)}</td><td>${esc(r.noHp||'—')}</td><td>${esc(r.username)}</td><td style="color:${problems.length?'#be123c':same?'#92400e':'#047857'}">${problems.join(', ')||(same?'Cek nama sama':'Siap')}</td></tr>`;
+      }).join('');
+      result.innerHTML=`<p><b>${rows.length} baris · ${errors} bermasalah · ${warns} nama sama</b></p><div style="overflow:auto;max-height:31vh"><table><thead><tr><th>Baris</th><th>Nama</th><th>WA</th><th>Username</th><th>Status</th></tr></thead><tbody>${html}</tbody></table></div><p>${errors?'Perbaiki file dan pilih ulang. Belum ada akun disimpan.':warns?'Pastikan warga yang namanya sama memang orang berbeda.':'Periksa data sebelum menyimpan.'}</p>`;
+      save.disabled=!!errors;save.textContent='Impor '+rows.length+' nasabah';
+    }catch(e){if(version===rev)result.textContent=e.message}
+  };
+  save.onclick=async()=>{
+    if(save.disabled||!rows.length||!confirm('Daftarkan '+rows.length+' nasabah baru tanpa mengubah saldo atau akun lama?'))return;
+    const items=rows;save.disabled=true;box.close();
+    const res=await kirimAksi({action:'imporNasabah',items},'Mendaftarkan nasabah…');
+    if(res){el('findMember').value='';el('archives').checked=false;directory();alert(res.message)}
+  };
+  box.showModal();
+}
+
 function directory(){
   const main=SESSION.peran==='UTAMA',q=el('findMember').value.trim().toLowerCase();
+  el('import61').classList.toggle('hidden',!main);
   el('newMember').classList.toggle('hidden',!main);
   el('jumlah').textContent=STATE.nasabah.length;
   el('members').innerHTML=STATE.nasabah.map((a,i)=>{
