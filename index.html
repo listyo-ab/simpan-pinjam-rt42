@@ -76,7 +76,30 @@ body:not(.staff):not(.member62) main>#welcome64{display:flex!important}body.memb
 #portal .rule64 h2{margin-bottom:6px;color:#193a34}
 .rule64 strong{color:#086654}.bar64{height:10px;background:#efb453;border-radius:10px;overflow:hidden;margin:12px 0}.bar64 div{background:#0b8270;height:100%}
 @media(max-width:780px){#portal .publicGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#portal .rule64{grid-template-columns:1fr;gap:14px;padding:18px}#welcome64{padding:23px}#welcome64 p{font-size:14px}}
-@media(max-width:600px){#welcome64{padding:21px 21px 105px}#welcome64>div{width:100%}#welcome64 svg{height:112px;width:auto}#portal .publicGrid article{padding:14px}#portal .publicGrid p{font-size:13px}body>header.bg-emerald-700>div>div:last-child{width:100%}header #btnMode{flex:1}#headerJudul{font-size:17px}#portal .heading64{margin-top:17px}main{padding-top:15px!important}}input[type=password]::placeholder{color:#707985!important;opacity:1;font-weight:400;font-size:14px}#fields64 select{display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #cbd5e1;border-radius:9px;background:white}#on64{accent-color:#047857}#done64{color:#047857;margin-left:8px}</style></head>
+@media(max-width:600px){#welcome64{padding:21px 21px 105px}#welcome64>div{width:100%}#welcome64 svg{height:112px;width:auto}#portal .publicGrid article{padding:14px}#portal .publicGrid p{font-size:13px}body>header.bg-emerald-700>div>div:last-child{width:100%}header #btnMode{flex:1}#headerJudul{font-size:17px}#portal .heading64{margin-top:17px}main{padding-top:15px!important}}input[type=password]::placeholder{color:#707985!important;opacity:1;font-weight:400;font-size:14px}#fields64 select{display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #cbd5e1;border-radius:9px;background:white}#on64{accent-color:#047857}#done64{color:#047857;margin-left:8px}#collect65{margin:auto;width:min(820px,96vw);max-height:94dvh;border-radius:18px;color:#193a34;font-size:14px;padding:20px;overflow:auto}
+#collect65[open]{display:flex;flex-direction:column;gap:10px}
+#collect65::backdrop{background:#09282688}
+#collect65 h2{font-size:20px;font-weight:700}
+#collect65 p,#collect65 small{color:#536762;font-size:13px;line-height:1.45}
+#collect65 small,#sum65{display:block}
+#collect65 button,#collect65 input,#collect65 select{border:1px solid #cadbd7;padding:9px 12px;border-radius:10px;min-width:0;background:white}
+#collect65 button{font-weight:600;color:#056454}
+#collect65 label{display:grid;font-size:13px;gap:4px}
+#collect65 .top65,#collect65 .foot65,#collect65 .tools65,.line65:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:10px}
+#collect65 .tools65{flex-wrap:wrap;justify-content:flex-start;align-items:end}
+#collect65 .tools65 label{flex:1}
+#collect65 .tools65 input{width:100%}
+#rows65{overflow:auto;min-height:120px;overscroll-behavior:contain;flex:1 1 auto;max-height:43dvh}
+.line65{padding:10px 4px;border-top:1px solid #deebe8;overflow-wrap:anywhere}
+.line65>div:first-child{min-width:0;flex:1}
+.line65 select{width:100%}
+.line65>div:last-child{width:36%;text-align:right}
+.line65 input{width:100%;text-align:right;font-size:16px}
+#collect65 #save65{color:white;background:#086654;border:none}
+#collect65 #save65:disabled{opacity:.45;cursor:not-allowed}
+#sum65{font-size:19px}#alert65{color:#92400e}
+#collect65 .foot65{border-top:1px solid #c7ddd8;padding-top:12px;flex-wrap:wrap}
+@media(max-width:560px){#collect65{padding:14px;font-size:13px}#collect65 .tools65 label{flex-basis:100%}#collect65 button{padding:9px}#collect65 p{font-size:12px}#sum65{font-size:16px}.line65>div:last-child{width:43%}#collect65 .foot65{position:sticky;bottom:0;background:white}}</style></head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
   <!-- LOADING OVERLAY -->
@@ -249,7 +272,7 @@ body:not(.staff):not(.member62) main>#welcome64{display:flex!important}body.memb
     <!-- ================= TAB PENABUNG ================= -->
     <section id="panel-penabung" class="hidden space-y-5">
 
-      <!-- FORM SETOR / TARIK (BENDAHARA) -->
+      <div class="bg-white rounded-xl p-4 border flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-bold text-emerald-800">Setoran kolektif</h2><p class="text-sm text-slate-600">Satu tanggal untuk beberapa nasabah. Isi langsung atau impor Excel.</p></div><button id="open65" class="ubah" onclick="open65()">Setor kolektif</button></div>
       <div class="bendahara-only hidden grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-white rounded-xl p-5 shadow-sm border border-emerald-200">
           <h2 class="font-bold text-base text-emerald-800 mb-3">Setor tabungan</h2>
@@ -463,6 +486,7 @@ body:not(.staff):not(.member62) main>#welcome64{display:flex!important}body.memb
     </section>
 
   </main>
+<dialog id="collect65" aria-label="Setoran kolektif"></dialog>
 <dialog id="bulk61" aria-labelledby="bulkTitle"><h2 class="text-lg font-bold text-emerald-800" id="bulkTitle">Impor nasabah dari Excel</h2>
 <p>Isi satu warga per baris mulai baris 2. Maksimal 200 akun per impor. Nomor WA boleh kosong.</p>
 <a id="template61" class="inline-block font-semibold text-emerald-700 underline" download="Template-Nasabah-RT42.xlsx" href="data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,UEsDBBQAAAAIAPpKn122eGoawQAAACUBAAAPAAAAeGwvd29ya2Jvb2sueG1sjc/BTsMwEATQX7H2TuyUtIIoTi9ceuHAH2ySdWPV9kZet/jzEQXRK7fRHEZvhmONQd0oi+dkoW0MKEozLz6dLVyLe3qB4zjU/pPzZWK+qBpDkr5aWEvZeq1lXimiNLxRqjE4zhGLNJzPWrZMuMhKVGLQO2MOOqJP8L13b+UvqYSRLLyj4IQrqHt5Wiy0oHLvFwsfU4tmv39tu+7gOjTP8EvJ/6Gwc36mN56vkVL5sWQKWDwnWf0moPQ46IdLPy6PX1BLAwQUAAAACAD6Sp9dvi22JzECAAA+CgAADQAAAHhsL3N0eWxlcy54bWzlVk2P2jAQ/SuW7yUffGhBhO2WJWovXLaHvTrJJFga25FjUNhfX8VOQoB+LJUqtOrJz6O8N8+jeMbLx1ogOYCuuJIRDUY+JSBTlXFZRHRv8k8P9HG1rBeVOSK87AAMqQXKalFHdGdMufC8Kt2BYNVIlSBrgbnSgplqpHThVaUGllUNTaAX+v7ME4xL2ijKvYiFqUiq9tJENBgEiVu+ZRENfZ8SJ7lWGUT0MyXeaun1/IaVK3kSmtAuZH2/kQPDiAaB5dULyQS40Jpp5EZ1eh3jiulfMb8CHsDwlJEt7OFXAomjXemkCpUmukgiGsf+bBpPZv8yw3Q8fZ493JShBa62HLGv7djVliM2a8mMAS1jjkha/P1YQkSlkifF9uM/kgrNjkE4vZlXKeSZ81Wshwd/DuKnTa834A/0W2BPmiidgb74IV2wQQi5cUXUvNi10KjSgUQZo4TDGWeFkgzbzJ1ED222FBBfmkv1ml+krPPB/2//ftlDjthCJ9VuXKKhZJdioD7/W/U6P6W5EGiv5/slWFnicbsXCejY3urm1C4aKzncccTT7osVs/trEwMLwZ0snNXhXiZ+biG8k4Xwf7Fg90/ICyngdItZFyA7pfmbkqbpuilIA7q7sHX+Md0fQDeT48bzjD/kedq+OmiptsVW5z27j5NmwkZ025jH89Y57NBWLKsvW3/mKtjN97M5Po+DcDy/egq8fzwm5+MxjjeTjXt5/G48WkturSw4vQRXPwBQSwMEFAAAAAgA+kqfXfpcAVkDAwAA2g0AABMAAAB4bC90aGVtZS90aGVtZTEueG1svVfbcpswFPwVRu8NN3PzhGQSx24f0mmnyQ/IIECNEB5Jjp2/7yBuAozjNHbsB0tiz9lF57DC17f7nGiviHFc0BCYVwbQEI2KGNM0BFuRfPPB7c01nIsM5UijMEchWGRQfP/9DLR9TiifwxBkQmzmus6jDOWQXxUbRPc5SQqWQ8GvCpbqMYM7TNOc6JZhuHoOMQVt3iVBOaKClwsRYU/RAbLyWvxilj/8jS8I014hCcEO07jYPaO9ABqBXCwIC4EhP0DTb671NoqIiWAlcCU/TWAdEb9YMpCl6zbSWFr+zOwYJIKIMXDpl98uo0TAKEK0lqOCTcc1fKsBK6hqeCB74Jn2IEBhsMcMgXtvzfoBElUNZ+MbXQXLB6cfIFHV0BkF3BnWfWD3AySqGrqjgNnyzrOW/QCJygimL2O46/m+28BbTFKQHwfxgesa3kOD72C60mpVAip6jfcrSXCEZN/l8G/BVgUVsspQYKqJtw1KYFQ2KCR4zbD2iNNMSB44R/AdQMSPAvQBZ47puwKOUB8hbek6Bl3dDLk1uZh8JBNMyJN4I+iRS3G8IDheYULkREa1pdhkC8Iawh4wZbAb8zpVyrVNwUNggMlc0kEwFdWa6zVPPZyTbf6ziOumN1s7gHMORXfBcBSfaBnkLOWqhhJ3sg7PntDR0Q112CfqkHdyshDf/LCQ4KgQXSkPwVSD5SnhzGq75REkKC4LVifolfUsJQ5mU3dkfXZrTygxz2CMmrzGlJKpZuu68AxFVqR4/mElQTAhpNyqSxRZH9sBof2Ztiv5vebu/sssNoyLB8izCicvtecrVWgCw/kCGqvcmcvR6MM9REmCIjGx0k0fuaizHLz8WXQ5KbYCsacs3mlrsmV/YBwCxzMdA2gx5qIpgBZj1rXP+P2iW4dkk8HayXsPbYWX45ZTESvlDKX357Xidbo6y3H1ftTAtabs1pt+Ei9wPgbKuaT4R+B/1FMrqzz3sanqUOVNGq09Ic++kNF2Xfl1hjps2dJjm9cxORv8gWpWbv4BUEsDBBQAAAAIAPpKn10NHrnoZQAAAHMAAAAUAAAAeGwvc2hhcmVkU3RyaW5ncy54bWwFwVEKwyAMANCrSP5n3D7GkNqeRdq0CiYWkw2Pv/eWbXJzPxpauyR4+gCOZO9HlSvB187HB7Z1mVHV3OQmGmeCYnZHRN0LcVbfb5LJ7eyDs6nv40K9B+VDC5Fxw1cIb+RcBRyuf1BLAwQUAAAACAD6Sp9dUjNFYNkLAAADWgAAGAAAAHhsL3dvcmtzaGVldHMvc2hlZXQxLnhtbJXcW2/bZhaF4b9C8KJwgE6s88GNUmT2TtEAmTTwJO3c0hJlC5FEjUTHzvz6AaXY/lb3O/S0Nw2fmF62gqzI0iJf/Xy/WWdfy/1hVW1nefdlJ8/K7bxarLbXs/y2Xv5tkv/8+tX9xV21/3K4Kcs6u9+st4eL+1l+U9e7i/Pzw/ym3BSHl9Wu3N5v1stqvynqw8tqf31+2O3LYnE8bbM+73U6o/NNsdrmzSc86u+r8u4gR1kTdFVVX5qDd4tZ3jl+9K7Yltm3f+7Wq3qWd/Osrnbvy2Vt5Xo9y9/08qyY16uv5cdiW87yq6quq03z+3l2qIu6nOXLffWfcptn569fnSdpevT0lfxy/CY+7rNFuSxu1/Vldfdrubq+acKHx89yfzGv1scT5tU626yaBy/PNsX98f93q0V9M8v7ozy7WS0W5bb5PrL57aGuNn+cfq/79GlOp/e+n957PL03+Aun97+f3n86/a+kD76fPnj64jvPnX7+9CAcHzUv6qI52Fd32f74Qc0D1hs+nPz4EB7/SOfNx7zp5tlhlo/zrJ7lh3p//J2vrz8UmyJbl9vrL8Wuifl6Cns87e//47RqU+2zP97QKcanfD6U+22xKekUP50y+dMpH999yIq7Yp2djbLF6npVv5CTz48PQPI49JJvt3f8jP2HR//4vYAZmKcWQvpJSB9CwAzM+20hgyRkACFgBuaDtpBhEjKEEDAD82FbyCgJGUEImIH5qC1knISMIQTMwHzcFjJJQiYQAmZgPmkLmSYhUwgBMzCftoV0O2kvdCCG0AhdMCZJA3UpCdAIXTAmpX/5u/S3n9AIXTAmpQ3QpQogNEIXjElpDXSpBwiN0AVjUtoFzT+8MYnagNAFY1JaCF1qBEIjdMGYlLZCl2qB0AhdMCal1dClbiA0QheMSWk/dKkgCI3QBeO/pWlH9KgjCI3QBWNS2hE96ghCI3TBmCRPEPAZAj5FwOcIrR3RSzuiRx1BaIQuGJPSjmiex8Yk6ghCF4xJaUc0zzVjEnUEoQvGpLQjmifXMYk6gtAFY1LaET3qCEIjdMGYlHZEjzqC0AhdMCalHdGjjiA0QheMT4XTjmh+iolPhqkjCF0wJqUd0aeOIDRCF4xJaUf0qSMIjdAFY5L8JIE/SuDPEvjDRGtH9NOO6FNHEBqhC8aktCP61BGERuiCMSntiObH/5hEHUHogjEp7Yg+dQShEbpgTEo7ok8dQWiELhiT0o7oU0cQGqELxp9k044YUEcQGqELxqS0IwbUEYRG6IIxKe2IAXUEoRG6YExKO2JAHUFohC4Yk+QlB3zNAV90wFcdWjtikHbEgDqC0AhdMCalHTGgjiA0QheMSWlHDKgjCI3QBWNS2hED6ghCI3TBmJR2xIA6gtAIXTC+EJV2xJA6gtAIXTAmpR0xpI4gNEIXjElpRwypIwiN0AVjUtoRQ+oIQiN0wZiUdsSQOoLQCF0wJslrk/jiJL46iS9PtnbEMO2IIXUEoRG6YExKO2JIHUFohC4Yk9KOGFJHEBqhC8aktCOG1BGERuiC8XXktCNG1BGERuiCMSntiBF1BKERumBMSjtiRB1BaIQuGJPSjhhRRxAaoQvGpLQjRtQRhEbogjEp7YgRdQShEbpgTJI3MfBdDHwbA9/HaO2IUdoRI+oIQiN0wZiUdsSIOoLQCF0wJqUdMaKOIDRCF4xvA6UdMaaOIDRCF4xJaUeMqSMIjdAFY1LaEWPqCEIjdMGYlHbEmDqC0AhdMCalHTGmjiA0QheMSWlHjKkjCI3QBWNS2hFj6ghCI3TBmCTvduLbnfh+J77h2doR47QjxtQRhEbogjEp7YgxdQShEbpgfBc37YgJdQShEbpgTEo7YkIdQWiELhiT0o6YUEcQGqELxqS0IybUEYRG6IIxKe2ICXUEoRG6YExKO2JCHUFohC4Yk9KOmFBHEBqhC8aktCMm1BGERuiCMUlmEbiLwGEELiNaO2KSdsSEOoLQCF0wjjDSjphSRxAaoQvGpLQjptQRhEbogjEp7YgpdQShEbpgTEo7YkodQWiELhiT0o6YUkcQGqELxqS0I6bUEYRG6IIxKe2IKXUEoRG6YExKO2JKHUFohC4Yk9KOmFJHEBqhC8Yk2U/hgAoXVDihemZDpSMqXlHxjIp3VO1Dqo4sqTo4pSI1VFeFOJlTdXBPRWqorgpxsqnq4KiK1FBdFeJkWNXBZRWpoboqxMm6qoPzKlJDdVWIk4lVBzdWpIbqqhAnO6sODq1IDdVVIU7GVh1cW5EaqqtCnCyuOji5IjVUV4W9pLQKbzN5nMnrzOfmmbrP5IEmLzR5otneKjrS5JUmzzR5p/nMUFOXmjzV5K0mjzWfWWvqXJP3mjzY5MXmM5NN3WzyaJNXmzzbfGa3qcNNXm7ydJO3m8+MN3W9yfNN3m/ygPOZBadOOHnDySNOXnE+M+PUHScPOXnJyVPO9i1nV8aczRHE4ZwT1VUhTloFJ52ohuqqEKfTb95+8/ib19/trSLbzuaI4rBVcN6pCnHSKrjwRDVUV4U4aRWceaIaqqtCnLQKbj1RDdVVIU5aBQefqIbqqhAnrYKrT1RDdVWIk1bB6SeqoboqXAchrYL7T1RDdVWIk1bBESiqoboqxEmr4BIU1VBdFeL0qhK+rISvK+ELS9pbRSahzRHFYavgKlQV4qRVcBiKaqiuCnHSKrgORTVUV4U4aRWciKIaqqtCnLQK7kRRDdVVIU5aBceiqIbqqnDNk7QKLkZRDdVVIU5aBWejqIbqqhAnrYLbUVRDdVWIk1bBASmqoboqxOkFa3zFGl+yxtestbeKLEmbI4rDVsExqSrESavgnhTVUF0V4qRVcFSKaqiuCnHSKrgsRTVUV4U4aRWcl6IaqqvGOJmYNkcQhyNTVFeFOGkVHJqiGqqrQpy0Cq5NUQ3VVSFOWgUnp6iG6qoQJ62Cu1NUQ3VViNNrYfliWL4ali+HbW8VGaA2RxSHrYIbVFWIk1bBGSqqoboqxEmr4BYV1VBdFeKkVXCQimqorhrjZJTaHEEczlJRXRXipFVwmopqqK4KcdIquE9FNVRXhThpFRypohqqq0KctAouVVEN1VUhTloF56qohuqqEKeX2fN19nyhPV9p394qslttjigOWwWnq6oQJ62C61VUQ3VViJNWwQkrqqG6aoyTGWtzBHE4ZEV1VYiTVsExK6qhuirESavgohXVUF0V4qRVcNaKaqiuCnHSKrhtRTVUV4U4aRUcuKIaqqtCnLQKrlxRDdVVIU7v4MG38OB7ePBNPNpbReauzRHFYavg4lUV4qRVcPSKaqiuGuNk+NocQRxOX1FdFeKkVXD+imqorgpx0iq4gUU1VFeFOGkVHMKiGqqrQpy0Cq5hUQ3VVSFOWgUnsaiG6qoQJ62Cu1hUQ3VViJNWwXEsqqG6KsTpzYH47kB8eyC+P1B7q8hKtjmiOGwVHMqqxjiZyjZHEIdjWVRXhThpFRzMohqqq0KctAquZlEN1VUhTloFp7OohuqqECetgvtZVEN1VYiTVsERLaqhuirESavgkhbVUF0V4qRVcE6LaqiuCnHSKripRTVUV4U4ve8Y33iM7zzGtx575t5jevMxvvsY336M7z/WfgMy2dY2RxSH9yDDba3qQ9z5n+7dOq+2i1W9qrbF+nQT3Hq1vc4O/96Xy+ZzXBw/zfEDl5e36zKrv+3KWV7e7/blobmHcJ4t7pen+/Zmu/2q2q/qbw93fG1uDXy7Ll6/+eBn3vthXf/0w3X9U57/+O6Xt5eXv12e/XZ59v7thzPvvXj4zdGPn97+69PZ72/ef37b+I955/hf/vgRDX66/Pz2xfEurA8Rza9PX+Hpl/RdNV/Srrgu/1Hsr1fbQ7Yul/Us77wc59n+dKPa46/ranf81TDPTjcWfji6KYtFuW+O+nm2rKr68eD4qNfF1br8WOzrQzavbreP97199Gx/sVrM8sv51VW3WCyvrrq93mA8Xubfb7G8/39usVwtl6t56dX8dlNu69M9lvflumi+2cPNand4+NN++nKOh4/3c379X1BLAwQUAAAACAD6Sp9d6Jm3Ui0BAABRAgAAFAAAAHhsL3RhYmxlcy90YWJsZTEueG1sdZDdTsJAEEZfZbNXeiHbIiHaUAiBmJCQxojG64FOuxv3p9kdbHl70yJVFO42Z87MzjeTWWM0+0QflLMpjwcRZ2h3Lle2TPmeirsHPptOmoRgq5GpPOUxZxYMpnwJBYHPIMAWJGe5CpWGQ3ap5rFI+TxOlsMo5kwi5OhfXL1we0vdRHIEOvyg6BfaSFfbDjVG25A0KZdEVSJE2Ek0EAauQtsYXThvgMLA+VKEyiPkQSKS0WIYRWNhQFneZ1k4vTc2sN3xw9HfynnWDAwwjbb8gIozcckd9q4zzrP3+RXv/uS9BfTt64o3OnnPq4xBDZrdjFmuSkW3XYc4D9KP2NBB48oW7rv9tYdrVUp65CxIVz8pH+jY2p22ZWv4h9rzk1cVhu4YLToaPY3Olpl+AVBLAwQUAAAAAAD6Sp9dPDt8DCgBAAAoAQAACwAAAF9yZWxzLy5yZWxz77u/PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz48UmVsYXRpb25zaGlwcyB4bWxucz0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL3BhY2thZ2UvMjAwNi9yZWxhdGlvbnNoaXBzIj48UmVsYXRpb25zaGlwIFR5cGU9Imh0dHA6Ly9zY2hlbWFzLm9wZW54bWxmb3JtYXRzLm9yZy9vZmZpY2VEb2N1bWVudC8yMDA2L3JlbGF0aW9uc2hpcHMvb2ZmaWNlRG9jdW1lbnQiIFRhcmdldD0iL3hsL3dvcmtib29rLnhtbCIgSWQ9IlJiYzYwNmIzYWEwOGM0MTllIiAvPjwvUmVsYXRpb25zaGlwcz5QSwMEFAAAAAgA+kqfXdBK6pkRAQAA8gIAABoAAAB4bC9fcmVscy93b3JrYm9vay54bWwucmVsc7WSTU7DMBBGr2J5Txwnbtqgpt2wYVt6Accex1b9E9kupGdjwZG4AqIglCAWbLqZxTfS05tP8/76tt1PzqJniMkE32FalBiBF0EaP3T4nNXdBu932wNYnk3wSZsxoclZnzqscx7vCUlCg+OpCCP4yVkVouM5FSEOZOTixAcgVVk2JM4ZeMlEx8sI/yEGpYyAhyDODnz+A0xSvlhIGB15HCB3mEz2OysmZzF6lB0+tEy1smqk2NQ9o73CiNxMKGtwsPS5Rl+TzqyathJUVZRKJdiasVtaJc0jyKccjR9+tzVfzfT6mq6lUgCSlUw1cEu9lxBPSQPkpdpP/HkAQJ6311NerlYtZaxRjJf1VY8sPnf3AVBLAwQUAAAACAD6Sp9dh1PWoboAAAAkAQAAIwAAAHhsL3dvcmtzaGVldHMvX3JlbHMvc2hlZXQxLnhtbC5yZWxzjc87jsIwFIXhrVi3n9wkGsEIxUlDMy1iA7ZznVjjl2wz8qyNgiWxBQooQJqC9vzSJ53r+TJM1Vn2Symb4Dl0TQuMvAqz8QuHU9EfXzCNw4GsKCb4vJqYWXXWZw5rKXGHmNVKTuQmRPLVWR2SEyU3IS0YhfoRC2HfthtMzwa8muz4F+kdMWhtFO2DOjny5R8Yi5CWgB1FWqhwwGrv06N0TXUW2PfM4aCk7MSspez6/nO71cBwHPDl63gDUEsDBBQAAAAIAPpKn10ahq62IgEAANQDAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbK2TwUoDMRCGX2XJVZq0HkSk2x7Uqwr6AmN2djc0mYTMtG6fzYOP5CtIs1JUhEXsJXOZfN//E/L++rZcD8FXO8zsItVqoeeqQrKxcdTVaivt7FKtV8unfUKuhuCJa9WLpCtj2PYYgHVMSEPwbcwBhHXMnUlgN9ChOZ/PL4yNJEgykwNDrZY32MLWS3U7CNKoHYJX1fW4d1DVClLyzoK4SGZHzQ/JLLats9hEuw1IojllhIZ7RAlel6kDODorYPOrM6Pnv0k/W+mMvuxw7xIfFfc7zNk1WD1AljsIWCszeMOy98j6xA0LdEotPQYcz8W/AxTMZNkeMjaPkh11J+/8lT0V5CXmTbnIpoz/9/8e5siffAN49sjjOHWIAj0GMOWPrj4AUEsBAhQDFAAAAAgA+kqfXbZ4ahrBAAAAJQEAAA8AAAAAAAAAAAAAAKSBAAAAAHhsL3dvcmtib29rLnhtbFBLAQIUAxQAAAAIAPpKn12+LbYnMQIAAD4KAAANAAAAAAAAAAAAAACkge4AAAB4bC9zdHlsZXMueG1sUEsBAhQDFAAAAAgA+kqfXfpcAVkDAwAA2g0AABMAAAAAAAAAAAAAAKSBSgMAAHhsL3RoZW1lL3RoZW1lMS54bWxQSwECFAMUAAAACAD6Sp9dDR656GUAAABzAAAAFAAAAAAAAAAAAAAApIF+BgAAeGwvc2hhcmVkU3RyaW5ncy54bWxQSwECFAMUAAAACAD6Sp9dUjNFYNkLAAADWgAAGAAAAAAAAAAAAAAApIEVBwAAeGwvd29ya3NoZWV0cy9zaGVldDEueG1sUEsBAhQDFAAAAAgA+kqfXeiZt1ItAQAAUQIAABQAAAAAAAAAAAAAAKSBJBMAAHhsL3RhYmxlcy90YWJsZTEueG1sUEsBAhQDFAAAAAAA+kqfXTw7fAwoAQAAKAEAAAsAAAAAAAAAAAAAAKSBgxQAAF9yZWxzLy5yZWxzUEsBAhQDFAAAAAgA+kqfXdBK6pkRAQAA8gIAABoAAAAAAAAAAAAAAKSB1BUAAHhsL19yZWxzL3dvcmtib29rLnhtbC5yZWxzUEsBAhQDFAAAAAgA+kqfXYdT1qG6AAAAJAEAACMAAAAAAAAAAAAAAKSBHRcAAHhsL3dvcmtzaGVldHMvX3JlbHMvc2hlZXQxLnhtbC5yZWxzUEsBAhQDFAAAAAgA+kqfXRqGrrYiAQAA1AMAABMAAAAAAAAAAAAAAKSBGBgAAFtDb250ZW50X1R5cGVzXS54bWxQSwUGAAAAAAoACgCWAgAAaxkAAAAA">Unduh template Excel (.xlsx)</a>
@@ -1517,7 +1541,120 @@ let unresolved=[];
 
 
 // Template XLSX satu lembar. Baca hanya teks dan nilai dari A–D di perangkat bendahara.
-async function readMembers61(file){
+// XLSX tanpa pustaka eksternal. Susun ulang arsip ZIP setelah mengisi identitas nasabah.
+function zip65(parts){
+ const bytes=new TextEncoder(),local=[],central=[];
+ const word=x=>[x&255,(x>>>8)&255],long=x=>[...word(x),...word(x>>>16)];
+ let pos=0,size=0;
+ for(const [path,xml] of Object.entries(parts)){
+   const name=bytes.encode(path),data=bytes.encode(xml);
+   let crc=-1;
+   for(const v of data){crc^=v;for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
+   const info=[20,0,0,0,0,0,0,0,33,0,...long(~crc),...long(data.length),...long(data.length),...word(name.length),0,0];
+   const h=new Uint8Array([80,75,3,4,...info,...name]);
+   const c=new Uint8Array([80,75,1,2,20,0,...info,...Array(10).fill(0),...long(pos),...name]);
+   local.push(h,data);central.push(c);pos+=h.length+data.length;size+=c.length;
+ }
+ const count=word(central.length);
+ return new Blob([...local,...central,new Uint8Array([80,75,5,6,0,0,0,0,...count,...count,...long(size),...long(pos),0,0])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function template65(records){
+ const parts={"xl/workbook.xml":"<?xml version=\"1.0\" encoding=\"utf-8\"?><x:workbook xmlns:x=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><x:sheets><x:sheet name=\"Setoran\" sheetId=\"1\" r:id=\"Rd72655a8a7f54f09\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" /></x:sheets></x:workbook>","xl/styles.xml":"<?xml version=\"1.0\" encoding=\"utf-8\"?><x:styleSheet xmlns:x=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><x:numFmts count=\"2\"><x:numFmt numFmtId=\"200\" formatCode=\"@\" /><x:numFmt numFmtId=\"201\" formatCode=\"#,##0\" /></x:numFmts><x:fonts count=\"3\"><x:font><x:sz val=\"11\" /><x:name val=\"Carlito\" /></x:font><x:font><x:sz val=\"10\" /><x:name val=\"Helvetica Neue\" /></x:font><x:font><x:b /><x:sz val=\"10\" /><x:color rgb=\"FF065F46\" /><x:name val=\"Helvetica Neue\" /></x:font></x:fonts><x:fills count=\"4\"><x:fill><x:patternFill patternType=\"none\" /></x:fill><x:fill><x:patternFill patternType=\"gray125\" /></x:fill><x:fill><x:patternFill patternType=\"solid\"><x:fgColor rgb=\"FFFFF6D8\" /></x:patternFill></x:fill><x:fill><x:patternFill patternType=\"solid\"><x:fgColor rgb=\"FFD1FAE5\" /></x:patternFill></x:fill></x:fills><x:borders count=\"1\"><x:border><x:left /><x:right /><x:top /><x:bottom /><x:diagonal /></x:border></x:borders><x:cellStyleXfs count=\"1\"><x:xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" /></x:cellStyleXfs><x:cellXfs count=\"11\"><x:xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" /><x:xf numFmtId=\"200\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" /><x:xf numFmtId=\"201\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" /><x:xf numFmtId=\"201\" fontId=\"0\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" /><x:xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" /><x:xf numFmtId=\"200\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" /><x:xf numFmtId=\"201\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" /><x:xf numFmtId=\"0\" fontId=\"1\" fillId=\"3\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" /><x:xf numFmtId=\"0\" fontId=\"2\" fillId=\"3\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" /><x:xf numFmtId=\"0\" fontId=\"2\" fillId=\"3\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"center\" /></x:xf><x:xf numFmtId=\"0\" fontId=\"2\" fillId=\"3\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"center\" vertical=\"center\" /></x:xf></x:cellXfs><x:cellStyles count=\"1\"><x:cellStyle name=\"Normal\" xfId=\"0\" /></x:cellStyles></x:styleSheet>","xl/theme/theme1.xml":"<?xml version=\"1.0\" encoding=\"utf-8\"?><a:theme name=\"ChatGPT\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><a:themeElements><a:clrScheme name=\"ChatGPT\"><a:dk1><a:sysClr val=\"windowText\" lastClr=\"000000\" /></a:dk1><a:lt1><a:sysClr val=\"window\" lastClr=\"FFFFFF\" /></a:lt1><a:dk2><a:srgbClr val=\"0E2841\" /></a:dk2><a:lt2><a:srgbClr val=\"E8E8E8\" /></a:lt2><a:accent1><a:srgbClr val=\"156082\" /></a:accent1><a:accent2><a:srgbClr val=\"E97132\" /></a:accent2><a:accent3><a:srgbClr val=\"196B24\" /></a:accent3><a:accent4><a:srgbClr val=\"0F9ED5\" /></a:accent4><a:accent5><a:srgbClr val=\"A02B93\" /></a:accent5><a:accent6><a:srgbClr val=\"4EA72E\" /></a:accent6><a:hlink><a:srgbClr val=\"467886\" /></a:hlink><a:folHlink><a:srgbClr val=\"96607D\" /></a:folHlink></a:clrScheme><a:fontScheme name=\"Office\"><a:majorFont><a:latin typeface=\"Calibri Light\" /><a:ea typeface=\"Calibri Light\" /><a:cs typeface=\"Calibri Light\" /></a:majorFont><a:minorFont><a:latin typeface=\"Calibri\" /><a:ea typeface=\"Calibri\" /><a:cs typeface=\"Calibri\" /></a:minorFont></a:fontScheme><a:fmtScheme name=\"ChatGPT\"><a:fillStyleLst><a:solidFill><a:schemeClr val=\"phClr\" /></a:solidFill><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"67000\" /><a:lumMod val=\"110000\" /><a:satMod val=\"105000\" /></a:schemeClr></a:gs><a:gs pos=\"50000\"><a:schemeClr val=\"phClr\"><a:tint val=\"73000\" /><a:lumMod val=\"105000\" /><a:satMod val=\"103000\" /></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:tint val=\"81000\" /><a:lumMod val=\"105000\" /><a:satMod val=\"109000\" /></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"5400000\" scaled=\"0\" /></a:gradFill><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"94000\" /><a:lumMod val=\"102000\" /><a:satMod val=\"103000\" /></a:schemeClr></a:gs><a:gs pos=\"50000\"><a:schemeClr val=\"phClr\"><a:shade val=\"100000\" /><a:lumMod val=\"100000\" /><a:satMod val=\"110000\" /></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"78000\" /><a:lumMod val=\"99000\" /><a:satMod val=\"120000\" /></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"5400000\" scaled=\"0\" /></a:gradFill></a:fillStyleLst><a:lnStyleLst><a:ln w=\"12700\"><a:solidFill><a:schemeClr val=\"phClr\" /></a:solidFill><a:prstDash val=\"solid\" /></a:ln><a:ln w=\"19050\"><a:solidFill><a:schemeClr val=\"phClr\" /></a:solidFill><a:prstDash val=\"solid\" /></a:ln><a:ln w=\"25400\"><a:solidFill><a:schemeClr val=\"phClr\" /></a:solidFill><a:prstDash val=\"solid\" /></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst /></a:effectStyle><a:effectStyle><a:effectLst /></a:effectStyle><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"57150\" dist=\"19050\" dir=\"5400000\"><a:srgbClr val=\"000000\"><a:alpha val=\"63000\" /></a:srgbClr></a:outerShdw></a:effectLst></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val=\"phClr\" /></a:solidFill><a:solidFill><a:schemeClr val=\"phClr\"><a:tint val=\"95000\" /><a:satMod val=\"170000\" /></a:schemeClr></a:solidFill><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"93000\" /><a:shade val=\"98000\" /><a:lumMod val=\"102000\" /><a:satMod val=\"150000\" /></a:schemeClr></a:gs><a:gs pos=\"50000\"><a:schemeClr val=\"phClr\"><a:tint val=\"98000\" /><a:shade val=\"90000\" /><a:lumMod val=\"103000\" /><a:satMod val=\"130000\" /></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"63000\" /><a:satMod val=\"120000\" /></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"5400000\" scaled=\"0\" /></a:gradFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>","xl/sharedStrings.xml":"<?xml version=\"1.0\" encoding=\"utf-8\"?><x:sst xmlns:x=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" />","xl/worksheets/sheet1.xml":"<?xml version=\"1.0\" encoding=\"utf-8\"?><x:worksheet xmlns:x=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><x:sheetViews><x:sheetView workbookViewId=\"0\"><x:pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\" /></x:sheetView></x:sheetViews><x:sheetFormatPr defaultRowHeight=\"15\" /><x:cols><x:col min=\"1\" max=\"1\" width=\"24\" hidden=\"0\" customWidth=\"1\" /><x:col min=\"2\" max=\"2\" width=\"33\" hidden=\"0\" customWidth=\"1\" /><x:col min=\"3\" max=\"3\" width=\"48\" hidden=\"0\" customWidth=\"1\" /><x:col min=\"4\" max=\"4\" width=\"24\" hidden=\"0\" customWidth=\"1\" /></x:cols><x:sheetData><x:row r=\"1\" ht=\"25\" customHeight=\"1\"><x:c r=\"A1\" s=\"10\" t=\"str\"><x:v>Username</x:v></x:c><x:c r=\"B1\" s=\"10\" t=\"str\"><x:v>Nama lengkap</x:v></x:c><x:c r=\"C1\" s=\"10\" t=\"str\"><x:v>ID rekening</x:v></x:c><x:c r=\"D1\" s=\"10\" t=\"str\"><x:v>Setoran (Rp)</x:v></x:c></x:row>ROWS65</x:sheetData><x:dataValidations count=\"1\"><x:dataValidation type=\"whole\" operator=\"between\" sqref=\"D2:D201\"><x:formula1>0</x:formula1><x:formula2>999999999999</x:formula2></x:dataValidation></x:dataValidations><x:pageMargins left=\"0.7\" right=\"0.7\" top=\"0.75\" bottom=\"0.75\" header=\"0.3\" footer=\"0.3\" /><x:tableParts count=\"1\"><x:tablePart r:id=\"R11b89624e655480d\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" /></x:tableParts></x:worksheet>","xl/tables/table1.xml":"<?xml version=\"1.0\" encoding=\"utf-8\"?><x:table id=\"1\" name=\"DaftarSetoran\" displayName=\"DaftarSetoran\" ref=\"A1:D201\" headerRowCount=\"1\" totalsRowCount=\"0\" totalsRowShown=\"0\" xmlns:x=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><x:tableColumns count=\"4\"><x:tableColumn id=\"1\" name=\"Username\" /><x:tableColumn id=\"2\" name=\"Nama lengkap\" /><x:tableColumn id=\"3\" name=\"ID rekening\" /><x:tableColumn id=\"4\" name=\"Setoran (Rp)\" /></x:tableColumns><x:tableStyleInfo name=\"TableStyleLight9\" showFirstColumn=\"0\" showLastColumn=\"0\" showRowStripes=\"1\" showColumnStripes=\"0\" /></x:table>","_rels/.rels":"﻿<?xml version=\"1.0\" encoding=\"utf-8\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"/xl/workbook.xml\" Id=\"R729e685835424718\" /></Relationships>","xl/_rels/workbook.xml.rels":"﻿<?xml version=\"1.0\" encoding=\"utf-8\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"/xl/styles.xml\" Id=\"R62e182b332fe447e\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme\" Target=\"/xl/theme/theme1.xml\" Id=\"R3f14cc070cd74394\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings\" Target=\"/xl/sharedStrings.xml\" Id=\"R76c9ea23eb3648f9\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"/xl/worksheets/sheet1.xml\" Id=\"Rd72655a8a7f54f09\" /></Relationships>","xl/worksheets/_rels/sheet1.xml.rels":"﻿<?xml version=\"1.0\" encoding=\"utf-8\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/table\" Target=\"/xl/tables/table1.xml\" Id=\"R11b89624e655480d\" /></Relationships>","[Content_Types].xml":"﻿<?xml version=\"1.0\" encoding=\"utf-8\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\" /><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\" /><Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\" /><Override PartName=\"/xl/theme/theme1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.theme+xml\" /><Override PartName=\"/xl/sharedStrings.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml\" /><Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\" /><Override PartName=\"/xl/tables/table1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml\" /></Types>"};
+ const rows=Array.from({length:Math.max(200,records.length)},(_,i)=>{
+   const r=records[i],n=i+2;
+   const cols=[r?.a.username,r?.a.namaLengkap,r?.tabs.length===1?r.tabs[0].id:''];
+   return '<x:row r="'+n+'">'+cols.map((v,k)=>'<x:c r="'+'ABC'[k]+n+'" s="5"'+(v?' t="inlineStr"><x:is><x:t>'+esc(v)+'</x:t></x:is></x:c>':' />')).join('')+'<x:c r="D'+n+'" s="6" /></x:row>';
+ }).join('');
+ const end=Math.max(201,records.length+1);
+ for(const path of ['xl/worksheets/sheet1.xml','xl/tables/table1.xml'])parts[path]=parts[path].replaceAll('D201','D'+end).replace('ROWS65',()=>rows);
+ const a=document.createElement('a'),url=URL.createObjectURL(zip65(parts));
+ a.download='Setoran-RT42-'+el('date65').value+'.xlsx';a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function open65(){
+ if(!['UTAMA','PENDAMPING'].includes(SESSION?.peran))return;
+ const box=el('collect65'),revisi=STATE.revisi;
+ const people=STATE.nasabah.filter(a=>a.aktif&&!a.arsip).sort((a,b)=>a.namaLengkap.localeCompare(b.namaLengkap,'id'));
+ const today=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+ box.innerHTML=`<div class="top65"><h2>Setoran kolektif</h2><button id="close65">Tutup</button></div>
+ <p>Pilih tanggal, lalu isi nominal dalam rupiah. Kosong atau 0 dilewati. Maksimal 200 setoran sekali simpan.</p>
+ <div class="tools65"><label>Tanggal setoran<input type="date" required min="2000-01-01" max="${today}" value="${today}" id="date65"></label>
+ <button id="template65">Unduh template Excel</button><button id="load65">Impor Excel</button><input hidden type="file" id="file65" accept=".xlsx"></div>
+ <p>Isi kolom D di Excel, tanpa rumus. Pilih rekening di sini bila ada beberapa. Simpan file secara pribadi.</p>
+ <input id="find65" type="search" placeholder="Cari nama atau username" aria-label="Cari nasabah">
+ <div id="alert65" role="status"></div><div id="rows65"></div>
+ <div class="foot65"><div><span id="count65"></span><b id="sum65"></b></div><button id="save65">Simpan sekaligus</button></div>`;
+ const date=el('date65'),save=el('save65'),area=el('rows65'),note=el('alert65'),file=el('file65'),search=el('find65');
+ const records=people.map(a=>({a,tabs:activeTabs().filter(t=>t.owner===a.username)}));
+ area.innerHTML=records.map(({a,tabs},i)=>`<div class="line65"><div><strong>${esc(a.namaLengkap)}</strong><small>@${esc(a.username)}</small>
+ ${tabs.length>1?`<select aria-label="Rekening ${esc(a.username)}"><option value="">Pilih rekening</option>${tabs.map(t=>`<option value="${esc(t.id)}">${esc(t.id)} · ${rp(t.totalTabungan)}</option>`).join('')}</select>`:`<small>${tabs.length?'Saldo '+rp(tabs[0].totalTabungan):'Setoran pertama'}</small>`}</div>
+ <div><input type="text" inputmode="numeric" maxlength="15" autocomplete="off" placeholder="Rp 0" aria-label="Setoran ${esc(a.username)}"><small></small></div></div>`).join('')||'<p>Belum ada nasabah aktif. Daftarkan nasabah terlebih dahulu.</p>';
+ records.forEach((r,i)=>{r.node=area.children[i];r.field=r.node.querySelector('input');r.select=r.node.querySelector('select')});
+ const number=v=>/^(?:[0-9]+|[0-9]{1,3}(?:[.][0-9]{3})+)$/.test(v)?Number(v.replaceAll('.','')):v===''?0:NaN;
+ let busy=false;
+ function update(){
+   let total=0,invalid=0,items=[],same=[];
+   const q=search.value.trim().toLowerCase();
+   for(const {a,tabs,node,field,select} of records){
+     node.hidden=!(a.namaLengkap+' @'+a.username).toLowerCase().includes(q);
+     const nominal=number(field.value.trim()),idPenabung=select?select.value:tabs[0]?.id||'';
+     const err=!Number.isSafeInteger(nominal)||nominal>999999999999?'Cek nominal':nominal&&select&&!idPenabung?'Pilih rekening':'';
+     const dup=nominal&&idPenabung&&STATE.riwayat.some(r=>!r.batal&&r.tab65===idPenabung&&r.tanggal.slice(0,10)===date.value&&r.nominal===nominal);
+     field.nextElementSibling.textContent=err||(dup?'Sudah ada setoran sama':nominal?rp(nominal):'');
+     field.nextElementSibling.style.color=err||dup?'#b34214':'#087462';
+     if(err){invalid++;continue}
+     if(!nominal)continue;
+     if(dup)same.push('@'+a.username);
+     total+=nominal;items.push({nasabah:a.username,nama:a.namaLengkap,idPenabung,nominal});
+   }
+   el('count65').textContent=items.length+' nasabah'+(invalid?' · '+invalid+' perlu diperbaiki':'')+(q?' · termasuk di luar pencarian':'');
+   el('sum65').textContent=rp(total);
+   save.disabled=busy||!date.validity.valid||!items.length||invalid>0||items.length>200;
+   return {items,total,same};
+ }
+ function close(){if(!busy&&(!records.some(r=>r.field.value)||confirm('Buang isian yang belum disimpan?')))box.close()}
+ el('close65').onclick=close;box.oncancel=e=>{e.preventDefault();close()};
+ box.oninput=update;box.onchange=update;
+ el('template65').onclick=()=>template65(records);
+ el('load65').onclick=()=>file.click();
+ file.onchange=async()=>{
+   const f=file.files[0];if(!f||busy)return;
+   busy=true;area.inert=true;update();note.textContent='Memeriksa Excel…';
+   try{
+     const rows=await readMembers61(f,true),seen=new Set(),parsed=[];
+     for(const [line,[key,name,id,v]] of rows){
+       if(!v||number(v)===0)continue;
+       const fail=msg=>{throw Error('Baris '+line+' · '+msg)};
+       const r=records.find(r=>r.a.username===key.toLowerCase());
+       if(!r||!key)fail('Username tidak ditemukan atau nonaktif.');
+       if(seen.has(r))fail('Username ganda.');
+       seen.add(r);
+       if(name&&name!==r.a.namaLengkap)fail('Nama dan username tidak cocok.');
+       const amount=number(v);
+       if(!Number.isSafeInteger(amount)||amount<=0||amount>999999999999)fail('Isi nominal rupiah bulat dan positif.');
+       if(id&&!r.tabs.some(t=>t.id===id))fail('Rekening tidak cocok.');
+       parsed.push({r,amount,id});
+     }
+     if(!parsed.length||parsed.length>200)throw Error('Isi 1 sampai 200 setoran.');
+     if(records.some(r=>r.field.value)&&!confirm('Ganti semua isian di layar dengan isi Excel?')){note.textContent='Impor dibatalkan.';return}
+     for(const r of records){r.field.value='';if(r.select)r.select.value=''}
+     for(const {r,amount,id} of parsed){r.field.value=String(amount);if(r.select)r.select.value=id}
+     search.value='';area.scrollTop=0;note.textContent=parsed.length+' setoran dibaca. Periksa tanggal dan total sebelum menyimpan.';
+   }catch(e){note.textContent=e.message+' Isian sebelumnya tetap dipertahankan.'}
+   finally{file.value='';area.inert=false;busy=false;update()}
+ };
+ save.onclick=async()=>{
+   const {items,total,same}=update();if(save.disabled)return;
+   const ulang=same.length>0;
+   if(ulang&&!confirm('Setoran dengan tanggal dan nominal sama sudah ada untuk '+same.join(', ')+'. Tetap catat lagi?'))return;
+   if(!confirm('Simpan '+items.length+' setoran tanggal '+date.value.split('-').reverse().join('/')+' senilai '+rp(total)+'?'))return;
+   busy=true;save.disabled=true;box.close();
+   const res=await kirimAksi({action:'setorKolektif',revisi,tanggal:date.value,items,ulang},'Menyimpan setoran kolektif…');
+   if(res)alert(res.message);
+   else if(SESSION){busy=false;note.textContent='Periksa riwayat sebelum mengulang jika koneksi terputus.';update();box.showModal()}
+ };
+ update();box.showModal();
+}
+async function readMembers61(file,deposit=false){
   if(!file||file.size>2000000||!file.name.toLowerCase().endsWith('.xlsx'))throw Error('Pilih file .xlsx maksimal 2 MB.');
   const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer);
   const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true),decoder=new TextDecoder();
@@ -1563,9 +1700,14 @@ async function readMembers61(file){
     if(!val.trim())continue;
     const m=/^([ABCD])([1-9]\d*)$/.exec(ref);
     if(!m)throw Error('Isi hanya kolom A sampai D. Periksa '+ref);
-    if(!['inlineStr','s','str'].includes(type))throw Error('Jadikan sel '+ref+' berformat Teks lalu ketik ulang agar angka nol di depan terjaga.');
+    if(deposit&&m[1]==='D'&&(!type||type==='n')&&!/^[0-9]+$/.test(val))throw Error('Masukkan bilangan bulat di '+ref);
+    if(!(deposit&&m[1]==='D'&&(!type||type==='n'))&&!['inlineStr','s','str'].includes(type))throw Error('Jadikan sel '+ref+' berformat Teks lalu ketik ulang agar angka nol di depan terjaga.');
     const line=Number(m[2]),row=rows.get(line)||['','','',''];
     row['ABCD'.indexOf(m[1])]=val.trim();rows.set(line,row);
+  }
+  if(deposit){
+    if(rows.get(1)?.join('|').toLowerCase()!=='username|nama lengkap|id rekening|setoran (rp)')throw Error('Gunakan template setoran kolektif.');
+    rows.delete(1);return rows;
   }
   if(!['nama lengkap|nomor wa|username|pin awal','nama lengkap|nomor wa|username|pin awal (6 digit)'].includes(rows.get(1)?.join('|').toLowerCase()))throw Error('Judul kolom harus sama dengan template.');
   rows.delete(1);
