@@ -46,6 +46,15 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
  body.member62 #portal h2{break-after:avoid;margin-top:10pt;border-bottom:1px solid #aaa;font-size:13pt}
  body.member62 #portal p{break-inside:avoid;margin:4pt 0}
 }
+#staff63{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:end}
+#staff63 h3{grid-column:1/-1}
+#staff63 label{font-size:13px;color:#334155;min-width:0}
+#staff63 input,#staff63 select,#staff63 button{box-sizing:border-box;width:100%;min-width:0;display:block;border:1px solid #cbd5e1;border-radius:9px;padding:10px;font-size:14px;margin-top:6px;height:44px;background:white}
+#staff63 #akUser{background:#e2e8f0}
+#staff63 button{grid-column:1/-1;justify-self:end;width:auto;max-width:100%;height:auto;background:#1d4ed8;color:white;border:none;padding:11px 20px;font-weight:600;cursor:pointer}
+#staff63 button:hover{background:#1e40af}
+@media(max-width:940px){#staff63{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#staff63{grid-template-columns:minmax(0,1fr)}#staff63 button{width:100%}}
 </style></head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
@@ -411,29 +420,16 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
           </table>
         </div>
 
-        <form onsubmit="submitTambahAkun(event)" class="bg-blue-50 border border-blue-200 rounded-lg p-4 grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
-          <div class="md:col-span-4 text-xs font-bold text-blue-900">Tambah bendahara</div>
-          <div>
-            <label class="block text-xs text-slate-600 mb-1">Username (tanpa spasi)</label>
-            <input type="text" id="akUser" required placeholder="bendahara2" pattern="[a-zA-Z0-9_.-]{3,30}" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-600 mb-1">Nama Lengkap</label>
-            <input type="text" id="akNama" required placeholder="Contoh: Bu Sari (B2)" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-600 mb-1">PIN Awal (min. 8 karakter)</label>
-            <input type="password" id="akPin" required minlength="8" placeholder="******" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
-          </div>
-          <div class="flex gap-2">
-            <select id="akPeran" class="border rounded-lg px-2 py-2 text-sm bg-white flex-1">
-              <option value="PENDAMPING">Bendahara 2 (Pendamping)</option>
-              <option value="UTAMA">Utama (Penuh)</option>
-            </select>
-            <button type="submit" class="px-3 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold whitespace-nowrap">
-              + Tambah
-            </button>
-          </div>
+        <form id="staff63" autocomplete="off" onsubmit="submitTambahAkun(event)" class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <h3 class="font-bold text-blue-900">Tambah bendahara</h3>
+          <label>Username otomatis<input id="akUser" type="text" readonly autocomplete="off" class="bg-blue-100 font-semibold"></label>
+          <label>Nama lengkap<input id="akNama" required maxlength="120" autocomplete="off" placeholder="Nama bendahara"></label>
+          <label>PIN awal (min. 8 karakter)<input type="password" id="akPin" autocomplete="new-password" required minlength="8" placeholder="Buat PIN baru"></label>
+          <label>Peran<select id="akPeran">
+            <option value="PENDAMPING">Pendamping</option>
+            <option value="UTAMA">Utama (akses penuh)</option>
+          </select></label>
+          <button type="submit">+ Tambah bendahara</button>
         </form>
       </div>
     </section>
@@ -588,6 +584,8 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
 
   function gantiTab(nama) {
     const utama=SESSION?.peran==='UTAMA';
+    if(utama && nama==='pengaturan')el('akUser').value=nextStaff63();
+    el('akPin').value='';
     if(nama==='backup'){
       if(!utama)return;
       vaultAction6('status');
@@ -609,6 +607,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
   }
 
   // ==================== KOMUNIKASI SERVER ====================
+  let publicReq63=0;
   async function muatData() {
     if (!API_URL || API_URL.includes('TEMPEL_URL')) {
       document.getElementById('bannerSetup').classList.remove('hidden');
@@ -618,19 +617,18 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
       await kirimAksi({ action: 'ambilDataAdmin' }, 'Memuat data terbaru...');
       return;
     }
-    setLoading(true, 'Mengambil data terbaru dari Google Sheets...');
+    const seq=++publicReq63;
+    el('headerSub').textContent='Memuat informasi RT… Anda sudah bisa masuk.';
     try {
       const res = await fetch(API_URL + '?t=' + Date.now());
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || 'Gagal memuat data.');
-      if(SESSION) return;
+      if(SESSION||seq!==publicReq63)return;
       if(json.data.versi!==6) throw Error('Perbarui Code.gs terlebih dahulu.');
       STATE=json.data;
       renderSemua();
     } catch (err) {
-      alert('Gagal terhubung ke Google Sheets: ' + err.message);
-    } finally {
-      setLoading(false);
+      if(!SESSION&&seq===publicReq63)el('headerSub').textContent='Informasi belum tersedia. Klik Muat Ulang.';
     }
   }
 
@@ -697,6 +695,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
 
     const res = await kirimAksi({ action: 'login' }, 'Memverifikasi akun...', { username, pin });
     if (res && res.user) {
+      publicReq63++;
       SESSION = { ...res.user, pin };
       document.getElementById('loginPin').value='';
       tutupModal('modalLogin');
@@ -1097,6 +1096,7 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
     const panelAkun = document.getElementById('panelKelolaAkun');
     panelAkun.classList.toggle('hidden', !isUtama);
     if (isUtama) {
+      el('akUser').value=nextStaff63();
       const tbody = document.getElementById('tbodyAkun');
       tbody.innerHTML = (STATE.akunList || []).filter(a=>a.peran!=="NASABAH").map(a => `
         <tr class="text-xs">
@@ -1162,18 +1162,27 @@ body:not(.staff) main > :not(#portal):not(#bannerSetup),body.staff #portal{displ
     }
   }
 
+  function nextStaff63(){
+    const used=new Set((STATE.akunList||[]).map(a=>a.username.trim().toLowerCase()));
+    used.add(SESSION.username.toLowerCase());
+    let n=2;
+    while(used.has('bendahara'+n))n++;
+    return 'bendahara'+n;
+  }
   async function submitTambahAkun(e) {
     e.preventDefault();
     const payload = {
       action: 'tambahAkun',
-      username: document.getElementById('akUser').value.trim().toLowerCase(),
+      username: nextStaff63(),
       namaLengkap: document.getElementById('akNama').value.trim(),
       pin: document.getElementById('akPin').value.trim(),
       peran: document.getElementById('akPeran').value
     };
+    if(payload.pin===SESSION.pin){el('akPin').value='';return alert('Gunakan PIN awal yang berbeda dari PIN Anda.')}
     const res = await kirimAksi(payload, 'Menambahkan akun...');
     if (res) {
-      document.getElementById('akUser').value = '';
+      el('akUser').value=nextStaff63();
+      el('akPeran').value='PENDAMPING';
       document.getElementById('akNama').value = '';
       document.getElementById('akPin').value = '';
       alert(res.message);
