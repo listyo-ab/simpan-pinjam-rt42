@@ -99,7 +99,32 @@ body:not(.staff):not(.member62) main>#welcome64{display:flex!important}body.memb
 #collect65 #save65:disabled{opacity:.45;cursor:not-allowed}
 #sum65{font-size:19px}#alert65{color:#92400e}
 #collect65 .foot65{border-top:1px solid #c7ddd8;padding-top:12px;flex-wrap:wrap}
-@media(max-width:560px){#collect65{padding:14px;font-size:13px}#collect65 .tools65 label{flex-basis:100%}#collect65 button{padding:9px}#collect65 p{font-size:12px}#sum65{font-size:16px}.line65>div:last-child{width:43%}#collect65 .foot65{position:sticky;bottom:0;background:white}}</style></head>
+@media(max-width:560px){#collect65{padding:14px;font-size:13px}#collect65 .tools65 label{flex-basis:100%}#collect65 button{padding:9px}#collect65 p{font-size:12px}#sum65{font-size:16px}.line65>div:last-child{width:43%}#collect65 .foot65{position:sticky;bottom:0;background:white}}#collect66{margin:auto;width:min(940px,96vw);max-height:94dvh;background:#fff;color:#183b35;border-radius:18px;padding:20px;font-size:14px;overflow:auto}
+#collect66[open]{display:flex;flex-direction:column;gap:12px}
+#collect66::backdrop{background:#06282099}
+#collect66 header,#collect66 footer,.tools66,.pay66>label{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#collect66 h2{font-size:20px;font-weight:700}
+#collect66 p,#collect66 small{font-size:13px;color:#516860;display:block}
+#collect66 button,#collect66 input:not([type=checkbox]){border:1px solid #c9d9d6;border-radius:9px;min-width:0;background:white;padding:9px 11px}
+#collect66 button{font-weight:600;color:#056454}
+#collect66 .tools66{justify-content:flex-start;flex-wrap:wrap;align-items:end}
+.tools66 label{display:grid;gap:4px;font-size:13px;flex:1}
+#collect66 .tools66 input{width:100%}
+#list66{min-height:145px;overflow:auto;overscroll-behavior:contain;max-height:49dvh}
+.pay66{border:1px solid #dbe6e2;padding:14px;border-radius:12px;margin-bottom:8px;overflow-wrap:anywhere}
+.pay66.picked66{background:#effbf6;border-color:#41aa90}
+.pay66>label{justify-content:flex-start;cursor:pointer}
+.pay66 input[type=checkbox]{width:19px;height:19px;accent-color:#007a62;flex-shrink:0}
+.calc66{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;gap:12px;margin-top:12px;font-size:13px;color:#50655e}
+.calc66 b,#sum66{display:block;font-size:15px;color:#193932;margin-top:5px}
+.calc66 .total66,#sum66{color:#04705a}
+#collect66 .calc66 input{width:100%;margin-top:3px;padding:5px;color:#183b35;font-size:16px}
+#collect66 .warn66:not(:empty),#note66:not(:empty){color:#99480b;font-weight:500;margin-top:5px}
+#collect66 footer{border-top:1px solid #d8e6e2;padding-top:10px;flex-wrap:wrap;background:white}
+#sum66{font-size:20px}
+#collect66 #save66{color:white;background:#066450;border:none}
+#collect66 #save66:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:700px){#collect66{padding:13px;gap:8px!important;font-size:13px}#collect66 .tools66 label{flex-basis:100%;display:flex;align-items:center;justify-content:space-between}#collect66 .tools66 input{width:53%}#collect66 p,#collect66 small{font-size:12px}#collect66 button{padding:9px}#collect66 h2{font-size:18px}.calc66{grid-template-columns:1fr 1fr;gap:6px}.calc66 b{margin:0;font-size:14px}.calc66>div:last-child{grid-column:1/-1;display:flex;gap:10px}#collect66 footer{position:sticky;bottom:0}#collect66 #save66{width:100%}#sum66{font-size:18px;margin:0}}</style></head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
   <!-- LOADING OVERLAY -->
@@ -189,7 +214,7 @@ body:not(.staff):not(.member62) main>#welcome64{display:flex!important}body.memb
       <div id="legacy"></div>
     </section>
     <!-- ================= TAB PINJAMAN ================= -->
-    <section id="panel-pinjaman" class="space-y-5"><div id="queue"></div>
+    <section id="panel-pinjaman" class="space-y-5"><div class="bg-white rounded-xl p-4 border flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-bold text-emerald-800">Angsuran kolektif</h2><p class="text-sm text-slate-600">Tinjau pokok, bunga, dan sisa pinjaman per kontrak.</p></div><button id="open66" class="ubah" onclick="open66()">Bayar kolektif</button></div><div id="queue"></div>
 
       <!-- FORM CAIRKAN PINJAMAN (BENDAHARA) -->
       <div class="bendahara-only hidden bg-white rounded-xl p-5 shadow-sm border border-emerald-200 space-y-4">
@@ -486,6 +511,7 @@ body:not(.staff):not(.member62) main>#welcome64{display:flex!important}body.memb
     </section>
 
   </main>
+<dialog id="collect66" aria-label="Angsuran kolektif"></dialog>
 <dialog id="collect65" aria-label="Setoran kolektif"></dialog>
 <dialog id="bulk61" aria-labelledby="bulkTitle"><h2 class="text-lg font-bold text-emerald-800" id="bulkTitle">Impor nasabah dari Excel</h2>
 <p>Isi satu warga per baris mulai baris 2. Maksimal 200 akun per impor. Nomor WA boleh kosong.</p>
@@ -1654,7 +1680,120 @@ function open65(){
  };
  update();box.showModal();
 }
+function quote66(p){
+ const bunga=Math.round((p.skemaBunga==='FLAT'?p.basisBunga:p.sisaPokok)*(p.bungaPersen/100));
+ const pokok=Math.min(p.cicilanBulanan,p.sisaPokok);
+ return [p.id,p.owner,p.peminjam,p.sisaPokok,pokok,bunga,pokok+bunga,p.sisaPokok-pokok];
+}
+function template66(records){
+ const parts={"xl/workbook.xml":"<?xml version=\"1.0\" encoding=\"utf-8\"?><x:workbook xmlns:x=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><x:sheets><x:sheet name=\"Angsuran\" sheetId=\"1\" r:id=\"R24995c015efc424c\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" /></x:sheets></x:workbook>","xl/styles.xml":"<?xml version=\"1.0\" encoding=\"utf-8\"?><x:styleSheet xmlns:x=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><x:numFmts count=\"2\"><x:numFmt numFmtId=\"200\" formatCode=\"@\" /><x:numFmt numFmtId=\"201\" formatCode=\"#,##0\" /></x:numFmts><x:fonts count=\"3\"><x:font><x:sz val=\"11\" /><x:name val=\"Carlito\" /></x:font><x:font><x:sz val=\"10\" /><x:name val=\"Helvetica Neue\" /></x:font><x:font><x:b /><x:sz val=\"10\" /><x:color rgb=\"FF065F46\" /><x:name val=\"Helvetica Neue\" /></x:font></x:fonts><x:fills count=\"4\"><x:fill><x:patternFill patternType=\"none\" /></x:fill><x:fill><x:patternFill patternType=\"gray125\" /></x:fill><x:fill><x:patternFill patternType=\"solid\"><x:fgColor rgb=\"FFFFF6D8\" /></x:patternFill></x:fill><x:fill><x:patternFill patternType=\"solid\"><x:fgColor rgb=\"FFD1FAE5\" /></x:patternFill></x:fill></x:fills><x:borders count=\"1\"><x:border><x:left /><x:right /><x:top /><x:bottom /><x:diagonal /></x:border></x:borders><x:cellStyleXfs count=\"1\"><x:xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" /></x:cellStyleXfs><x:cellXfs count=\"12\"><x:xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" /><x:xf numFmtId=\"200\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" /><x:xf numFmtId=\"201\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" /><x:xf numFmtId=\"0\" fontId=\"0\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" /><x:xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" /><x:xf numFmtId=\"200\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" /><x:xf numFmtId=\"201\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" /><x:xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" /><x:xf numFmtId=\"0\" fontId=\"1\" fillId=\"3\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" /><x:xf numFmtId=\"0\" fontId=\"2\" fillId=\"3\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" /><x:xf numFmtId=\"0\" fontId=\"2\" fillId=\"3\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"center\" /></x:xf><x:xf numFmtId=\"0\" fontId=\"2\" fillId=\"3\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><x:alignment horizontal=\"center\" vertical=\"center\" /></x:xf></x:cellXfs><x:cellStyles count=\"1\"><x:cellStyle name=\"Normal\" xfId=\"0\" /></x:cellStyles></x:styleSheet>","xl/theme/theme1.xml":"<?xml version=\"1.0\" encoding=\"utf-8\"?><a:theme name=\"ChatGPT\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><a:themeElements><a:clrScheme name=\"ChatGPT\"><a:dk1><a:sysClr val=\"windowText\" lastClr=\"000000\" /></a:dk1><a:lt1><a:sysClr val=\"window\" lastClr=\"FFFFFF\" /></a:lt1><a:dk2><a:srgbClr val=\"0E2841\" /></a:dk2><a:lt2><a:srgbClr val=\"E8E8E8\" /></a:lt2><a:accent1><a:srgbClr val=\"156082\" /></a:accent1><a:accent2><a:srgbClr val=\"E97132\" /></a:accent2><a:accent3><a:srgbClr val=\"196B24\" /></a:accent3><a:accent4><a:srgbClr val=\"0F9ED5\" /></a:accent4><a:accent5><a:srgbClr val=\"A02B93\" /></a:accent5><a:accent6><a:srgbClr val=\"4EA72E\" /></a:accent6><a:hlink><a:srgbClr val=\"467886\" /></a:hlink><a:folHlink><a:srgbClr val=\"96607D\" /></a:folHlink></a:clrScheme><a:fontScheme name=\"Office\"><a:majorFont><a:latin typeface=\"Calibri Light\" /><a:ea typeface=\"Calibri Light\" /><a:cs typeface=\"Calibri Light\" /></a:majorFont><a:minorFont><a:latin typeface=\"Calibri\" /><a:ea typeface=\"Calibri\" /><a:cs typeface=\"Calibri\" /></a:minorFont></a:fontScheme><a:fmtScheme name=\"ChatGPT\"><a:fillStyleLst><a:solidFill><a:schemeClr val=\"phClr\" /></a:solidFill><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"67000\" /><a:lumMod val=\"110000\" /><a:satMod val=\"105000\" /></a:schemeClr></a:gs><a:gs pos=\"50000\"><a:schemeClr val=\"phClr\"><a:tint val=\"73000\" /><a:lumMod val=\"105000\" /><a:satMod val=\"103000\" /></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:tint val=\"81000\" /><a:lumMod val=\"105000\" /><a:satMod val=\"109000\" /></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"5400000\" scaled=\"0\" /></a:gradFill><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"94000\" /><a:lumMod val=\"102000\" /><a:satMod val=\"103000\" /></a:schemeClr></a:gs><a:gs pos=\"50000\"><a:schemeClr val=\"phClr\"><a:shade val=\"100000\" /><a:lumMod val=\"100000\" /><a:satMod val=\"110000\" /></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"78000\" /><a:lumMod val=\"99000\" /><a:satMod val=\"120000\" /></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"5400000\" scaled=\"0\" /></a:gradFill></a:fillStyleLst><a:lnStyleLst><a:ln w=\"12700\"><a:solidFill><a:schemeClr val=\"phClr\" /></a:solidFill><a:prstDash val=\"solid\" /></a:ln><a:ln w=\"19050\"><a:solidFill><a:schemeClr val=\"phClr\" /></a:solidFill><a:prstDash val=\"solid\" /></a:ln><a:ln w=\"25400\"><a:solidFill><a:schemeClr val=\"phClr\" /></a:solidFill><a:prstDash val=\"solid\" /></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst /></a:effectStyle><a:effectStyle><a:effectLst /></a:effectStyle><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"57150\" dist=\"19050\" dir=\"5400000\"><a:srgbClr val=\"000000\"><a:alpha val=\"63000\" /></a:srgbClr></a:outerShdw></a:effectLst></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val=\"phClr\" /></a:solidFill><a:solidFill><a:schemeClr val=\"phClr\"><a:tint val=\"95000\" /><a:satMod val=\"170000\" /></a:schemeClr></a:solidFill><a:gradFill><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"93000\" /><a:shade val=\"98000\" /><a:lumMod val=\"102000\" /><a:satMod val=\"150000\" /></a:schemeClr></a:gs><a:gs pos=\"50000\"><a:schemeClr val=\"phClr\"><a:tint val=\"98000\" /><a:shade val=\"90000\" /><a:lumMod val=\"103000\" /><a:satMod val=\"130000\" /></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"63000\" /><a:satMod val=\"120000\" /></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"5400000\" scaled=\"0\" /></a:gradFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>","xl/sharedStrings.xml":"<?xml version=\"1.0\" encoding=\"utf-8\"?><x:sst xmlns:x=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" />","xl/worksheets/sheet1.xml":"<?xml version=\"1.0\" encoding=\"utf-8\"?><x:worksheet xmlns:x=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><x:sheetViews><x:sheetView workbookViewId=\"0\"><x:pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\" /></x:sheetView></x:sheetViews><x:sheetFormatPr defaultRowHeight=\"15\" /><x:cols><x:col min=\"1\" max=\"1\" width=\"46\" hidden=\"0\" customWidth=\"1\" /><x:col min=\"2\" max=\"2\" width=\"21\" hidden=\"0\" customWidth=\"1\" /><x:col min=\"3\" max=\"3\" width=\"29\" hidden=\"0\" customWidth=\"1\" /><x:col min=\"4\" max=\"4\" width=\"18\" hidden=\"0\" customWidth=\"1\" /><x:col min=\"5\" max=\"5\" width=\"17\" hidden=\"0\" customWidth=\"1\" /><x:col min=\"6\" max=\"6\" width=\"16\" hidden=\"0\" customWidth=\"1\" /><x:col min=\"7\" max=\"7\" width=\"18\" hidden=\"0\" customWidth=\"1\" /><x:col min=\"8\" max=\"8\" width=\"18\" hidden=\"0\" customWidth=\"1\" /><x:col min=\"9\" max=\"9\" width=\"18\" hidden=\"0\" customWidth=\"1\" /></x:cols><x:sheetData><x:row r=\"1\" ht=\"25\" customHeight=\"1\"><x:c r=\"A1\" s=\"11\" t=\"str\"><x:v>ID pinjaman</x:v></x:c><x:c r=\"B1\" s=\"11\" t=\"str\"><x:v>Username</x:v></x:c><x:c r=\"C1\" s=\"11\" t=\"str\"><x:v>Nama lengkap</x:v></x:c><x:c r=\"D1\" s=\"11\" t=\"str\"><x:v>Sisa awal</x:v></x:c><x:c r=\"E1\" s=\"11\" t=\"str\"><x:v>Pokok</x:v></x:c><x:c r=\"F1\" s=\"11\" t=\"str\"><x:v>Bunga</x:v></x:c><x:c r=\"G1\" s=\"11\" t=\"str\"><x:v>Total bayar</x:v></x:c><x:c r=\"H1\" s=\"11\" t=\"str\"><x:v>Sisa akhir</x:v></x:c><x:c r=\"I1\" s=\"11\" t=\"str\"><x:v>Bayar (YA)</x:v></x:c></x:row>ROWS66</x:sheetData><x:dataValidations count=\"1\"><x:dataValidation type=\"list\" sqref=\"I2:I201\"><x:formula1>\"YA,TIDAK\"</x:formula1></x:dataValidation></x:dataValidations><x:pageMargins left=\"0.7\" right=\"0.7\" top=\"0.75\" bottom=\"0.75\" header=\"0.3\" footer=\"0.3\" /><x:tableParts count=\"1\"><x:tablePart r:id=\"Rb102f2e5d77f47ac\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" /></x:tableParts></x:worksheet>","xl/tables/table1.xml":"<?xml version=\"1.0\" encoding=\"utf-8\"?><x:table id=\"1\" name=\"DaftarAngsuran\" displayName=\"DaftarAngsuran\" ref=\"A1:I201\" headerRowCount=\"1\" totalsRowCount=\"0\" totalsRowShown=\"0\" xmlns:x=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><x:tableColumns count=\"9\"><x:tableColumn id=\"1\" name=\"ID pinjaman\" /><x:tableColumn id=\"2\" name=\"Username\" /><x:tableColumn id=\"3\" name=\"Nama lengkap\" /><x:tableColumn id=\"4\" name=\"Sisa awal\" /><x:tableColumn id=\"5\" name=\"Pokok\" /><x:tableColumn id=\"6\" name=\"Bunga\" /><x:tableColumn id=\"7\" name=\"Total bayar\" /><x:tableColumn id=\"8\" name=\"Sisa akhir\" /><x:tableColumn id=\"9\" name=\"Bayar (YA)\" /></x:tableColumns><x:tableStyleInfo name=\"TableStyleLight9\" showFirstColumn=\"0\" showLastColumn=\"0\" showRowStripes=\"1\" showColumnStripes=\"0\" /></x:table>","_rels/.rels":"﻿<?xml version=\"1.0\" encoding=\"utf-8\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"/xl/workbook.xml\" Id=\"R59d5d8b0dd4d42d6\" /></Relationships>","xl/_rels/workbook.xml.rels":"﻿<?xml version=\"1.0\" encoding=\"utf-8\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"/xl/styles.xml\" Id=\"Rd8625e5cbac043b5\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme\" Target=\"/xl/theme/theme1.xml\" Id=\"R1a63e321f2d04a17\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings\" Target=\"/xl/sharedStrings.xml\" Id=\"R7c40289ab6ba4574\" /><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"/xl/worksheets/sheet1.xml\" Id=\"R24995c015efc424c\" /></Relationships>","xl/worksheets/_rels/sheet1.xml.rels":"﻿<?xml version=\"1.0\" encoding=\"utf-8\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/table\" Target=\"/xl/tables/table1.xml\" Id=\"Rb102f2e5d77f47ac\" /></Relationships>","[Content_Types].xml":"﻿<?xml version=\"1.0\" encoding=\"utf-8\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\" /><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\" /><Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\" /><Override PartName=\"/xl/theme/theme1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.theme+xml\" /><Override PartName=\"/xl/sharedStrings.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml\" /><Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\" /><Override PartName=\"/xl/tables/table1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml\" /></Types>"};
+ const eligible=records.filter(r=>!r.blocked),end=Math.max(201,eligible.length+1);
+ const rows=Array.from({length:end-1},(_,i)=>{
+   const values=eligible[i]?.q||[],n=i+2;
+   return '<x:row r="'+n+'">'+Array.from('ABCDEFGHI',(col,j)=>{
+     const prefix='<x:c r="'+col+n+'" s="'+(j<3?5:j===8?7:6)+'"',v=values[j];
+     return prefix+(v==null?' />':j<3?' t="inlineStr"><x:is><x:t>'+esc(v)+'</x:t></x:is></x:c>':'><x:v>'+v+'</x:v></x:c>');
+   }).join('')+'</x:row>';
+ }).join('');
+ for(const path of ['xl/worksheets/sheet1.xml','xl/tables/table1.xml'])parts[path]=parts[path].replaceAll('I201','I'+end).replace('ROWS66',()=>rows);
+ const a=document.createElement('a'),url=URL.createObjectURL(zip65(parts));
+ a.download='Angsuran-RT42-'+el('date66').value+'.xlsx';a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function open66(){
+ if(!['UTAMA','PENDAMPING'].includes(SESSION?.peran))return;
+ const box=el('collect66'),revisi=STATE.revisi,today=new Date(Date.now()+25200000).toISOString().slice(0,10);
+ const records=STATE.pinjaman.filter(p=>p.status==='AKTIF').sort((a,b)=>a.peminjam.localeCompare(b.peminjam,'id')||a.id.localeCompare(b.id)).map(p=>{
+   const blocked=!p.owner||!p.enabled?'Periksa pemilik atau status akun':STATE.pengajuan.some(x=>x.loan===p.id&&x.status==='MENUNGGU')?'Selesaikan pengajuan dahulu':'';
+   const dates=STATE.riwayat.filter(x=>x.idPinjaman===p.id&&!x.batal&&['ANGSURAN','PELUNASAN'].includes(x.jenis)).map(x=>x.tanggal.slice(0,10));
+   return {p,q:quote66(p),blocked,dates};
+ }).sort((a,b)=>Number(!!a.blocked)-Number(!!b.blocked));
+ box.innerHTML=`<header><h2>Angsuran kolektif</h2><button id="exit66">Tutup</button></header>
+ <div class="tools66"><label>Tanggal pembayaran<input id="date66" type="date" min="2000-01-01" max="${today}" required value="${today}"></label>
+ <button id="template66">Unduh template Excel</button><button id="import66">Impor Excel</button><input hidden id="file66" type="file" accept=".xlsx"></div>
+ <p>Centang pinjaman yang dibayar. Bunga dihitung satu kali per pembayaran. Untuk Excel, isi <b>YA</b> di kolom I dan biarkan kolom lain tetap. Simpan file secara pribadi.</p>
+ <div style="display:flex;align-items:center;gap:10px"><input id="find66" style="flex:1" type="search" aria-label="Cari pinjaman" placeholder="Cari nama atau ID"><label><input type="checkbox" id="chosen66"> Terpilih saja</label></div>
+ <div id="note66" role="status"></div><div id="list66"></div>
+ <footer><div><span id="count66"></span><strong id="sum66"></strong><small id="parts66"></small></div><button id="save66">Simpan sekaligus</button></footer>`;
+ const date=el('date66'),save=el('save66'),list=el('list66'),search=el('find66'),file=el('file66'),note=el('note66');
+ list.innerHTML=records.map(({p,q,blocked})=>`<section class="pay66">
+ <label><input type="checkbox" ${blocked?'disabled':''} aria-label="Bayar ${esc(p.id)}"><span><b>${esc(p.peminjam)}</b> ${p.owner?'@'+esc(p.owner):''}<small>${esc(p.id)} · ${esc(p.skemaBunga)} ${p.bungaPersen}%</small></span></label>
+ <div class="calc66"><div>Sisa awal<b>${rp(q[3])}</b></div><label>Pokok (Rp)<input type="text" inputmode="numeric" autocomplete="off" maxlength="21" aria-label="Pokok ${esc(p.id)}" value="${q[4].toLocaleString('id-ID')}" ${blocked?'disabled':''}></label>
+ <div>Bunga<b>${rp(q[5])}</b></div><div>Total bayar<b class="total66"></b></div><div>Sisa akhir<b class="left66"></b></div></div>
+ <small class="warn66"></small></section>`).join('')||'<p>Belum ada pinjaman aktif.</p>';
+ const byId=new Map();
+ for(const [i,r] of records.entries()){
+   byId.set(r.p.id,r);r.node=list.children[i];r.tick=r.node.querySelector('input');r.field=r.node.querySelector('input[type=text]');
+   r.field.oninput=()=>{r.tick.checked=true};
+ }
+ const money=v=>/^(?:[0-9]+|[0-9]{1,3}(?:[.][0-9]{3})+)$/.test(v)?Number(v.replaceAll('.','')):NaN;
+ let busy=false;
+ function update(){
+   let principal=0,interest=0,bad=0,items=[],repeat=[],closed=0;
+   const filter=search.value.toLowerCase().trim();
+   for(const r of records){
+     const {node,p,q,tick,field,blocked,dates}=r;
+     node.hidden=(el('chosen66').checked&&!tick.checked)||!q.slice(0,3).join(' ').toLowerCase().includes(filter);
+     const n=money(field.value.trim()),ok=Number.isSafeInteger(n)&&n<=q[3]&&n+q[5]>0;
+     const warning=blocked||(date.value<(p.tanggalCair||'').slice(0,10)?'Tanggal mendahului pencairan':dates.some(d=>d>date.value)?'Ada pembayaran lebih baru':!ok?'Periksa pokok. Maksimum '+rp(q[3]):'');
+     const again=dates.some(d=>d.slice(0,7)===date.value.slice(0,7));
+     node.querySelector('.total66').textContent=ok?rp(n+q[5]):'—';
+     node.querySelector('.left66').textContent=ok?n===q[3]?'Rp 0 · Lunas':rp(q[3]-n):'—';
+     node.querySelector('.warn66').textContent=warning||[again?'Sudah membayar bulan ini':'',n===0?'Hanya bunga':''].filter(Boolean).join(' · ');
+     node.classList.toggle('picked66',tick.checked);
+     if(!tick.checked)continue;
+     if(warning){bad++;continue}
+     if(again)repeat.push(p.peminjam+' ('+p.id+')');
+     if(n===q[3])closed++;
+     principal+=n;interest+=q[5];
+     items.push({idPinjaman:p.id,owner:p.owner,nama:p.peminjam,sisa:q[3],bayarPokok:n,bunga:q[5]});
+   }
+   const total=principal+interest;
+   el('count66').textContent=items.length+' dipilih'+(bad?' · '+bad+' perlu diperiksa':'')+(filter?' · termasuk di luar pencarian':'')+(items.length>200?' · maksimal 200':'');
+   el('sum66').textContent=rp(total);
+   el('parts66').textContent='Pokok '+rp(principal)+' · Bunga '+rp(interest);
+   save.disabled=busy||!date.validity.valid||!items.length||items.length>200||bad>0||!Number.isSafeInteger(total);
+   return {total,items,repeat,closed};
+ }
+ const dirty=()=>records.some(r=>r.tick.checked||money(r.field.value)!==r.q[4]);
+ function close(){if(!busy&&(!dirty()||confirm('Buang pilihan pembayaran?')))box.close()}
+ box.oncancel=e=>{e.preventDefault();close()};el('exit66').onclick=close;
+ box.oninput=update;box.onchange=update;
+ el('template66').onclick=()=>template66(records);el('import66').onclick=()=>file.click();
+ file.onchange=async()=>{
+   const f=file.files[0];if(!f||busy)return;
+   busy=true;list.inert=true;update();note.textContent='Memeriksa Excel…';
+   try{
+     const rows=await readMembers61(f,'loan'),chosen=new Set();
+     for(const [line,cols] of rows){
+       const flag=cols[8].toUpperCase(),r=byId.get(cols[0]);
+       const fail=msg=>{throw Error('Baris '+line+' · '+msg)};
+       if(!flag||flag==='TIDAK')continue;
+       if(flag!=='YA')fail('Pilih YA atau TIDAK di kolom I.');
+       if(!r||r.blocked)fail('Pinjaman tidak tersedia. Periksa pengajuan dan pemilik.');
+       if(chosen.has(r))fail('ID pinjaman ganda.');
+       if(!r.q.every((v,j)=>j<3?String(v)===cols[j]:v===money(cols[j])))fail('Rincian berbeda. Unduh template terbaru dan isi hanya kolom I.');
+       chosen.add(r);
+     }
+     if(!chosen.size||chosen.size>200)throw Error('Pilih YA untuk 1 sampai 200 pinjaman.');
+     if(dirty()&&!confirm('Ganti pilihan dan nominal di layar dengan angsuran standar dari Excel?')){note.textContent='Impor dibatalkan.';return}
+     for(const r of records){r.tick.checked=chosen.has(r);r.field.value=r.q[4].toLocaleString('id-ID')}
+     search.value='';el('chosen66').checked=true;list.scrollTop=0;note.textContent=chosen.size+' pembayaran dibaca. Periksa jumlah sebelum menyimpan.';
+   }catch(e){note.textContent=e.message+' Pilihan sebelumnya tetap.'}
+   finally{file.value='';list.inert=false;busy=false;update()}
+ };
+ save.onclick=async()=>{
+   const {total,items,repeat,closed}=update();if(save.disabled)return;
+   if(repeat.length&&!confirm('Sudah ada angsuran bulan ini untuk '+repeat.join(', ')+'. Catat pembayaran tambahan dengan bunga lagi?'))return;
+   if(!confirm('Simpan '+items.length+' pembayaran pada '+date.value.split('-').reverse().join('/')+' senilai '+rp(total)+'? '+closed+' pinjaman akan lunas.'))return;
+   busy=true;save.disabled=true;box.close();
+   const res=await kirimAksi({action:'angsuranKolektif',tanggal:date.value,items,ulang:repeat.length>0,revisi},'Menyimpan angsuran kolektif…');
+   if(res)alert(res.message);
+   else if(SESSION){busy=false;note.textContent='Periksa riwayat sebelum mengulang jika koneksi terputus.';update();box.showModal()}
+ };
+ update();box.showModal();
+}
 async function readMembers61(file,deposit=false){
+  const loan=deposit==='loan',letters=loan?'ABCDEFGHI':'ABCD';
   if(!file||file.size>2000000||!file.name.toLowerCase().endsWith('.xlsx'))throw Error('Pilih file .xlsx maksimal 2 MB.');
   const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer);
   const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true),decoder=new TextDecoder();
@@ -1698,12 +1837,17 @@ async function readMembers61(file,deposit=false){
     const val=type==='s'?strings[Number(raw)]:type==='inlineStr'?cell.querySelector('is')?.textContent:raw;
     if(val==null)throw Error('Periksa sel '+ref);
     if(!val.trim())continue;
-    const m=/^([ABCD])([1-9]\d*)$/.exec(ref);
-    if(!m)throw Error('Isi hanya kolom A sampai D. Periksa '+ref);
-    if(deposit&&m[1]==='D'&&(!type||type==='n')&&!/^[0-9]+$/.test(val))throw Error('Masukkan bilangan bulat di '+ref);
-    if(!(deposit&&m[1]==='D'&&(!type||type==='n'))&&!['inlineStr','s','str'].includes(type))throw Error('Jadikan sel '+ref+' berformat Teks lalu ketik ulang agar angka nol di depan terjaga.');
-    const line=Number(m[2]),row=rows.get(line)||['','','',''];
-    row['ABCD'.indexOf(m[1])]=val.trim();rows.set(line,row);
+    const m=/^([A-I])([1-9]\d*)$/.exec(ref);
+    if(!m||!letters.includes(m[1]))throw Error('Kolom tidak sesuai. Periksa '+ref);
+    const numeric=loan?'DEFGH'.includes(m[1]):deposit&&m[1]==='D';
+    if(numeric&&(!type||type==='n')&&!/^[0-9]+$/.test(val))throw Error('Masukkan bilangan bulat di '+ref);
+    if(!(numeric&&(!type||type==='n'))&&!['inlineStr','s','str'].includes(type))throw Error('Jadikan sel '+ref+' berformat Teks lalu ketik ulang agar angka nol di depan terjaga.');
+    const line=Number(m[2]),row=rows.get(line)||Array(letters.length).fill('');
+    row[letters.indexOf(m[1])]=val.trim();rows.set(line,row);
+  }
+  if(loan){
+    if(rows.get(1)?.join('|').toLowerCase()!=='id pinjaman|username|nama lengkap|sisa awal|pokok|bunga|total bayar|sisa akhir|bayar (ya)')throw Error('Gunakan template angsuran kolektif.');
+    rows.delete(1);return rows;
   }
   if(deposit){
     if(rows.get(1)?.join('|').toLowerCase()!=='username|nama lengkap|id rekening|setoran (rp)')throw Error('Gunakan template setoran kolektif.');
